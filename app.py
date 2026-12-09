@@ -186,16 +186,12 @@ elif page == "Task 2 · Customer Segmentation":
 
 elif page == "Task 3 · Cats vs Dogs":
     st.title("🐶 Cats vs Dogs Image Classification")
-    st.caption("CNN training using the local flat-file train and validation image folders.")
+    st.caption("Use the saved CNN model for predictions. Training is available when the labelled dataset folders are present.")
+
     data_root = find_cats_dogs_root()
     train_dir, val_dir = data_root / "train", data_root / "val"
+    dataset_available = train_dir.is_dir() and val_dir.is_dir()
     model_path = MODELS / "cats_dogs_cnn.keras"
-    if not train_dir.is_dir() or not val_dir.is_dir():
-        st.error(f"Dataset folders not found. Expected train and val inside: {data_root}")
-        st.stop()
-    st.info("The test folder has numeric filenames without verified labels. This page evaluates on the labelled validation folder only.")
-    st.write(f"**Train folder:** `{train_dir}`")
-    st.write(f"**Validation folder:** `{val_dir}`")
 
     @st.cache_resource
     def load_cats_model(path_string, modified):
@@ -208,15 +204,22 @@ elif page == "Task 3 · Cats vs Dogs":
     if model_path.exists():
         try:
             cats_model = load_cats_model(str(model_path), model_path.stat().st_mtime)
-            st.success("A saved Cats vs Dogs model was found.")
+            st.success("A saved Cats vs Dogs model was found and is ready for predictions.")
         except Exception as exc:
             cats_model = None
             st.warning(f"Saved model could not be loaded: {exc}")
     else:
         cats_model = None
-        st.warning("No trained Cats vs Dogs model found yet.")
+        st.warning("No trained Cats vs Dogs model found. Upload the labelled train and val folders to enable training.")
 
-    if st.button("Train / retrain Cats vs Dogs model", type="primary"):
+    if dataset_available:
+        st.info("The test folder has numeric filenames without verified labels. This page evaluates on the labelled validation folder only.")
+        st.write(f"**Train folder:** `{train_dir}`")
+        st.write(f"**Validation folder:** `{val_dir}`")
+    else:
+        st.info("Training dataset folders are not included in this cloud deployment. You can still use the saved model below to classify uploaded images.")
+
+    if dataset_available and st.button("Train / retrain Cats vs Dogs model", type="primary"):
         try:
             import tensorflow as tf
 
@@ -236,51 +239,59 @@ elif page == "Task 3 · Cats vs Dogs":
             val_paths, val_labels = collect(val_dir)
             if len(train_paths) < 10 or len(val_paths) < 4:
                 st.error("Could not find enough labelled cat.* and dog.* images.")
-                st.stop()
-            st.write(f"Training images: {len(train_paths)} | Validation images: {len(val_paths)}")
+            else:
+                st.write(f"Training images: {len(train_paths)} | Validation images: {len(val_paths)}")
 
-            def make_dataset(paths, labels, training=False):
-                ds = tf.data.Dataset.from_tensor_slices((paths, labels))
-                if training:
-                    ds = ds.shuffle(len(paths), seed=42)
-                def load_image(path, label):
-                    raw = tf.io.read_file(path)
-                    image = tf.io.decode_image(raw, channels=3, expand_animations=False)
-                    image.set_shape([None, None, 3])
-                    image = tf.image.resize(image, [150, 150])
-                    image = tf.cast(image, tf.float32) / 255.0
-                    return image, tf.cast(label, tf.float32)
-                return ds.map(load_image, num_parallel_calls=tf.data.AUTOTUNE).batch(32).prefetch(tf.data.AUTOTUNE)
+                def make_dataset(paths, labels, training=False):
+                    ds = tf.data.Dataset.from_tensor_slices((paths, labels))
+                    if training:
+                        ds = ds.shuffle(len(paths), seed=42)
 
-            train_ds = make_dataset(train_paths, train_labels, True)
-            val_ds = make_dataset(val_paths, val_labels)
-            model = tf.keras.Sequential([
-                tf.keras.layers.Input(shape=(150, 150, 3)),
-                tf.keras.layers.Conv2D(32, 3, activation="relu"),
-                tf.keras.layers.MaxPooling2D(),
-                tf.keras.layers.Conv2D(64, 3, activation="relu"),
-                tf.keras.layers.MaxPooling2D(),
-                tf.keras.layers.Conv2D(128, 3, activation="relu"),
-                tf.keras.layers.MaxPooling2D(),
-                tf.keras.layers.Flatten(),
-                tf.keras.layers.Dense(128, activation="relu"),
-                tf.keras.layers.Dropout(0.4),
-                tf.keras.layers.Dense(1, activation="sigmoid"),
-            ])
-            model.compile(optimizer="adam", loss="binary_crossentropy", metrics=["accuracy"])
-            progress = st.progress(0)
-            status = st.empty()
-            class Progress(tf.keras.callbacks.Callback):
-                def on_epoch_end(self, epoch, logs=None):
-                    progress.progress((epoch + 1) / 8)
-                    status.write(f"Epoch {epoch + 1}/8 — loss: {logs.get('loss', 0):.4f}, validation accuracy: {logs.get('val_accuracy', 0):.3f}")
-            model.fit(train_ds, validation_data=val_ds, epochs=8, callbacks=[Progress()], verbose=0)
-            model.save(model_path)
-            st.cache_resource.clear()
-            val_loss, val_acc = model.evaluate(val_ds, verbose=0)
-            st.success(f"Training complete. Validation accuracy: {val_acc:.2%}")
-            st.caption("Validation accuracy is not a substitute for evaluation on an independently labelled test set.")
-            cats_model = model
+                    def load_image(path, label):
+                        raw = tf.io.read_file(path)
+                        image = tf.io.decode_image(raw, channels=3, expand_animations=False)
+                        image.set_shape([None, None, 3])
+                        image = tf.image.resize(image, [150, 150])
+                        image = tf.cast(image, tf.float32) / 255.0
+                        return image, tf.cast(label, tf.float32)
+
+                    return ds.map(load_image, num_parallel_calls=tf.data.AUTOTUNE).batch(32).prefetch(tf.data.AUTOTUNE)
+
+                train_ds = make_dataset(train_paths, train_labels, True)
+                val_ds = make_dataset(val_paths, val_labels)
+                model = tf.keras.Sequential([
+                    tf.keras.layers.Input(shape=(150, 150, 3)),
+                    tf.keras.layers.Conv2D(32, 3, activation="relu"),
+                    tf.keras.layers.MaxPooling2D(),
+                    tf.keras.layers.Conv2D(64, 3, activation="relu"),
+                    tf.keras.layers.MaxPooling2D(),
+                    tf.keras.layers.Conv2D(128, 3, activation="relu"),
+                    tf.keras.layers.MaxPooling2D(),
+                    tf.keras.layers.Flatten(),
+                    tf.keras.layers.Dense(128, activation="relu"),
+                    tf.keras.layers.Dropout(0.4),
+                    tf.keras.layers.Dense(1, activation="sigmoid"),
+                ])
+                model.compile(optimizer="adam", loss="binary_crossentropy", metrics=["accuracy"])
+                progress = st.progress(0)
+                status = st.empty()
+
+                class Progress(tf.keras.callbacks.Callback):
+                    def on_epoch_end(self, epoch, logs=None):
+                        logs = logs or {}
+                        progress.progress((epoch + 1) / 8)
+                        status.write(
+                            f"Epoch {epoch + 1}/8 — loss: {logs.get('loss', 0):.4f}, "
+                            f"validation accuracy: {logs.get('val_accuracy', 0):.3f}"
+                        )
+
+                model.fit(train_ds, validation_data=val_ds, epochs=8, callbacks=[Progress()], verbose=0)
+                model.save(model_path)
+                st.cache_resource.clear()
+                val_loss, val_acc = model.evaluate(val_ds, verbose=0)
+                st.success(f"Training complete. Validation accuracy: {val_acc:.2%}")
+                st.caption("Validation accuracy is not a substitute for evaluation on an independently labelled test set.")
+                cats_model = model
         except Exception as exc:
             st.exception(exc)
 
@@ -288,13 +299,16 @@ elif page == "Task 3 · Cats vs Dogs":
         st.subheader("Classify an image")
         upload = st.file_uploader("Upload a cat or dog image", type=["jpg", "jpeg", "png"], key="catdog_upload")
         if upload:
-            image = Image.open(upload).convert("RGB")
-            st.image(image, caption="Uploaded image", width=300)
-            arr = np.asarray(image.resize((150, 150)), dtype=np.float32) / 255.0
-            score = float(cats_model.predict(np.expand_dims(arr, 0), verbose=0).reshape(-1)[0])
-            label = "Dog" if score >= 0.5 else "Cat"
-            confidence = score if score >= 0.5 else 1 - score
-            st.success(f"Prediction: **{label}** — confidence {confidence:.1%}")
+            try:
+                image = Image.open(upload).convert("RGB")
+                st.image(image, caption="Uploaded image", width=300)
+                arr = np.asarray(image.resize((150, 150)), dtype=np.float32) / 255.0
+                score = float(cats_model.predict(np.expand_dims(arr, 0), verbose=0).reshape(-1)[0])
+                label = "Dog" if score >= 0.5 else "Cat"
+                confidence = score if score >= 0.5 else 1 - score
+                st.success(f"Prediction: **{label}** — confidence {confidence:.1%}")
+            except Exception as exc:
+                st.error(f"Could not process this image: {exc}")
 
 elif page == "Task 4 · Hand Gesture":
     st.title("✋ Hand Gesture Recognition")
