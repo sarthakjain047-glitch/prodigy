@@ -1,4 +1,10 @@
 # Prodigy ML Studio
+## 🚀 Live Demo
+
+**Try Prodigy ML Studio here:**  
+[Launch Prodigy ML Studio](https://appigy-6g3qhdedfq2t4brdzhuwz9.streamlit.app/)
+
+A unified Streamlit dashboard featuring all five Prodigy InfoTech Machine Learning internship tasks.
 
 An educational Streamlit dashboard that brings together five machine-learning internship task demonstrations in one application.
 
