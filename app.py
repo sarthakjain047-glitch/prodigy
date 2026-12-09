@@ -19,13 +19,88 @@ MODELS.mkdir(exist_ok=True)
 
 st.markdown("""
 <style>
-.stApp { background: #0b1020; color: #edf2ff; }
-[data-testid="stSidebar"] { background: #111a2e; }
-.hero { padding: 1.6rem; border-radius: 18px;
-background: linear-gradient(120deg,#172554,#312e81,#164e63);
-border: 1px solid #334155; margin-bottom: 1rem; }
-div[data-testid="stMetric"] { background:#131d33; padding:1rem;
-border-radius:12px; border:1px solid #263653; }
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+:root {
+  --bg: #080b16;
+  --panel: #11182a;
+  --panel-2: #151f35;
+  --line: rgba(148,163,184,.16);
+  --muted: #9aa9c2;
+  --text: #edf3ff;
+  --purple: #8b5cf6;
+  --cyan: #22d3ee;
+}
+.stApp {
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(91, 33, 182, .20), transparent 34%),
+    radial-gradient(ellipse at 90% 8%, rgba(8, 145, 178, .13), transparent 30%),
+    var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+}
+[data-testid="stHeader"] { background: rgba(8,11,22,.72); }
+[data-testid="stSidebar"] {
+  background: linear-gradient(180deg, #10172a 0%, #0b1020 100%);
+  border-right: 1px solid var(--line);
+}
+[data-testid="stSidebar"] > div { padding-top: 1.4rem; }
+h1, h2, h3 { font-family: 'Space Grotesk', sans-serif !important; letter-spacing: -.035em; }
+h1 { font-size: clamp(2rem, 4vw, 3rem) !important; font-weight: 700 !important; }
+h2 { font-weight: 600 !important; }
+p, label, .stMarkdown { color: var(--text); }
+small, [data-testid="stCaptionContainer"] { color: var(--muted) !important; }
+.hero {
+  position: relative; overflow: hidden;
+  padding: 2.2rem 2.3rem; border-radius: 24px;
+  background: linear-gradient(115deg, rgba(91,33,182,.42), rgba(30,64,175,.28) 48%, rgba(8,145,178,.28));
+  border: 1px solid rgba(167,139,250,.28);
+  box-shadow: 0 24px 70px rgba(0,0,0,.24);
+  margin: .3rem 0 1.5rem;
+}
+.hero:after {
+  content: ''; position: absolute; width: 240px; height: 240px; right: -65px; top: -105px;
+  border-radius: 50%; border: 1px solid rgba(255,255,255,.14);
+  box-shadow: 0 0 0 28px rgba(255,255,255,.025), 0 0 0 58px rgba(255,255,255,.02);
+}
+.eyebrow {
+  color: #c4b5fd; font-size: .76rem; font-weight: 700; letter-spacing: .16em;
+  text-transform: uppercase; margin-bottom: .7rem;
+}
+.hero h1 { margin: 0 0 .45rem; color: white; }
+.hero p { color: #dbeafe; font-size: 1.05rem; max-width: 650px; margin: 0; }
+div[data-testid="stMetric"] {
+  background: linear-gradient(145deg, rgba(21,31,53,.96), rgba(15,23,42,.96));
+  padding: 1.05rem 1.15rem; border-radius: 18px;
+  border: 1px solid var(--line); box-shadow: 0 12px 28px rgba(0,0,0,.14);
+}
+div[data-testid="stMetricLabel"] { color: #a5b4fc !important; }
+div[data-testid="stMetricValue"] { color: #f8fafc !important; font-family: 'Space Grotesk', sans-serif; }
+div.stButton > button, div.stDownloadButton > button {
+  border: 1px solid rgba(139,92,246,.45); border-radius: 12px;
+  background: linear-gradient(105deg, #6d4aff, #2563eb);
+  color: white; font-weight: 700; min-height: 2.8rem;
+  transition: transform .16s ease, box-shadow .16s ease;
+}
+div.stButton > button:hover, div.stDownloadButton > button:hover {
+  transform: translateY(-2px); box-shadow: 0 10px 28px rgba(99,102,241,.28);
+  border-color: rgba(34,211,238,.6); color: white;
+}
+div[data-testid="stFileUploader"] section {
+  background: rgba(17,24,42,.78); border: 1px dashed rgba(139,92,246,.5);
+  border-radius: 16px;
+}
+div[data-testid="stExpander"], div[data-testid="stDataFrame"], div[data-testid="stAlert"] {
+  border-radius: 14px;
+}
+div[role="radiogroup"] label { padding: .35rem .55rem; border-radius: 9px; }
+hr { border-color: var(--line); }
+.block-container { padding-top: 2rem; padding-bottom: 3rem; max-width: 1440px; }
+#MainMenu, footer { visibility: hidden; }
+@media (max-width: 768px) {
+  .hero { padding: 1.5rem; border-radius: 18px; }
+  .block-container { padding-top: 1rem; }
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -38,9 +113,25 @@ PAGES = [
     "Task 5 · Food Calories",
     "About & Credits",
 ]
-st.sidebar.title("🤖 Prodigy ML Studio")
-st.sidebar.caption("Machine Learning Internship Projects")
-page = st.sidebar.radio("Navigation", PAGES)
+st.sidebar.markdown("""
+<div style="padding:.35rem .25rem 1.1rem">
+  <div style="font-size:2rem">✦</div>
+  <div style="font-family:'Space Grotesk',sans-serif;font-size:1.22rem;font-weight:700;color:#f8fafc">PRODIGY <span style="color:#a78bfa">ML</span></div>
+  <div style="font-family:'Space Grotesk',sans-serif;font-size:1.22rem;font-weight:700;color:#f8fafc;margin-top:-.35rem">STUDIO</div>
+  <div style="font-size:.72rem;color:#94a3b8;letter-spacing:.12em;text-transform:uppercase;margin-top:.45rem">Intelligence workspace</div>
+</div>
+""", unsafe_allow_html=True)
+st.sidebar.markdown("---")
+st.sidebar.markdown("<div style='color:#94a3b8;font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin:.5rem 0'>Workspace</div>", unsafe_allow_html=True)
+page = st.sidebar.radio("Navigation", PAGES, label_visibility="collapsed")
+st.sidebar.markdown("---")
+st.sidebar.markdown("""
+<div style="padding:.8rem .7rem;background:rgba(139,92,246,.10);border:1px solid rgba(139,92,246,.22);border-radius:13px">
+  <div style="font-size:.75rem;color:#c4b5fd;font-weight:700">PROJECT STATUS</div>
+  <div style="color:#e2e8f0;font-size:.88rem;margin-top:.35rem">● Five ML modules</div>
+  <div style="color:#94a3b8;font-size:.75rem;margin-top:.2rem">Built with Python & Streamlit</div>
+</div>
+""", unsafe_allow_html=True)
 
 
 def find_cats_dogs_root():
@@ -57,8 +148,9 @@ def find_cats_dogs_root():
 if page == "Overview":
     st.markdown("""
     <div class="hero">
-      <h1>Prodigy ML Studio</h1>
-      <p>Five internship tasks in one interactive machine-learning workspace.</p>
+      <div class="eyebrow">✦ Your machine learning workspace</div>
+      <h1>Build. Explore. Predict.</h1>
+      <p>Five practical ML modules, one focused workspace. Explore models, uncover patterns and turn data into predictions.</p>
     </div>
     """, unsafe_allow_html=True)
     a, b, c = st.columns(3)
@@ -68,7 +160,7 @@ if page == "Overview":
     modules = [
         ("01", "House Price Prediction", "Multiple Linear Regression", "Dataset-based prediction"),
         ("02", "Customer Segmentation", "K-Means Clustering", "Interactive clustering"),
-        ("03", "Cats vs Dogs", "CNN Image Classification", "Train from local train/validation folders"),
+        ("03", "Cats vs Dogs", "CNN Image Classification", "Upload an image for instant prediction"),
         ("04", "Hand Gesture Recognition", "Trained CNN inference", "Predict from an uploaded image"),
         ("05", "Food Calorie Estimator", "Portion-based estimate", "Manual food selection; not image recognition"),
     ]
@@ -96,9 +188,27 @@ elif page == "Task 1 · House Price":
         from sklearn.model_selection import train_test_split
         from sklearn.pipeline import Pipeline
         from sklearn.preprocessing import StandardScaler
-
         df = pd.read_csv(data_path)
+
+        df.rename(
+            columns={
+                "Gr Liv Area": "GrLivArea",
+                "Bedroom AbvGr": "BedroomAbvGr",
+                "Full Bath": "FullBath"
+            },
+            inplace=True
+        )
+
         features = ["GrLivArea", "BedroomAbvGr", "FullBath"]
+        required = features + ["SalePrice"]
+        missing = [col for col in required if col not in df.columns]
+
+        if missing:
+            st.error(f"Expected columns missing: {missing}")
+            st.stop()
+
+        clean = df[required].apply(pd.to_numeric, errors="coerce").dropna(subset=["SalePrice"])
+        X, y = clean[features], clean["SalePrice"]
         required = features + ["SalePrice"]
         missing = [col for col in required if col not in df.columns]
         if missing:
