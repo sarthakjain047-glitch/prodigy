@@ -1,0 +1,15 @@
+
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+PRODIGY-ML-03/dogs_vs_cats_subset/
+PRODIGY-ML-05/food101/
+
+app_backup.py
+prodigy_ml_studio_app.py
+
+.vscode/
+.DS_Store
+Thumbs.db

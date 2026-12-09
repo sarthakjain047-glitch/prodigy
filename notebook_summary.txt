@@ -1,0 +1,2213 @@
+
+======================================================================
+NOTEBOOK: .\Prodigy_Task_1.ipynb
+======================================================================
+
+CODE CELL 0
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+
+CODE CELL 1
+from google.colab import files
+
+uploaded = files.upload()
+
+
+CODE CELL 2
+df = pd.read_csv("train.csv")
+
+df.head()
+
+CODE CELL 3
+print(df.shape)
+
+df.info()
+
+df.describe()
+
+CODE CELL 4
+df = df[['GrLivArea', 'BedroomAbvGr', 'FullBath', 'SalePrice']]
+
+df.head()
+
+CODE CELL 5
+print(df.isnull().sum())
+
+CODE CELL 6
+sns.pairplot(df)
+plt.show()
+
+CODE CELL 7
+plt.figure(figsize=(6,5))
+
+sns.heatmap(df.corr(), annot=True, cmap='Blues')
+
+plt.title("Correlation Matrix")
+plt.show()
+
+CODE CELL 8
+X = df[['GrLivArea', 'BedroomAbvGr', 'FullBath']]
+
+y = df['SalePrice']
+
+CODE CELL 9
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.2,
+    random_state=42
+)
+
+CODE CELL 10
+model = LinearRegression()
+
+model.fit(X_train, y_train)
+
+CODE CELL 11
+print("Intercept:", model.intercept_)
+
+print()
+
+coefficients = pd.DataFrame({
+    'Feature': X.columns,
+    'Coefficient': model.coef_
+})
+
+print(coefficients)
+
+CODE CELL 12
+y_pred = model.predict(X_test)
+
+CODE CELL 13
+mae = mean_absolute_error(y_test, y_pred)
+
+mse = mean_squared_error(y_test, y_pred)
+
+rmse = np.sqrt(mse)
+
+r2 = r2_score(y_test, y_pred)
+
+print("MAE :", mae)
+
+print("MSE :", mse)
+
+print("RMSE :", rmse)
+
+print("R2 Score :", r2)
+
+CODE CELL 14
+comparison = pd.DataFrame({
+    'Actual Price': y_test,
+    'Predicted Price': y_pred
+})
+
+comparison.head(15)
+
+CODE CELL 15
+plt.figure(figsize=(7,5))
+
+plt.scatter(y_test, y_pred, color='green')
+
+plt.xlabel("Actual Price")
+
+plt.ylabel("Predicted Price")
+
+plt.title("Actual vs Predicted House Prices")
+
+plt.show()
+
+CODE CELL 16
+new_house = [[2000, 3, 2]]
+
+prediction = model.predict(new_house)
+
+print("Predicted House Price = $", prediction[0])
+
+CODE CELL 17
+comparison.to_csv("HousePricePrediction.csv", index=False)
+
+print("CSV Saved Successfully!")
+
+======================================================================
+NOTEBOOK: .\PRODIGY-ML-01\house_price_prediction.ipynb
+======================================================================
+
+CODE CELL 0
+# Step 1 : import library
+import pandas as pd
+
+CODE CELL 1
+# Step 2 : import data
+house = pd.read_csv('/content/train.csv')
+
+CODE CELL 2
+house.head()
+
+CODE CELL 3
+house.info()
+
+CODE CELL 4
+house.describe()
+
+CODE CELL 5
+house.columns
+
+CODE CELL 6
+house.shape
+
+CODE CELL 7
+# step 3: define target (y) and features (x)
+house.columns
+
+CODE CELL 8
+y = house['MEDV']
+X = house.drop(['MEDV'],axis=1)
+
+CODE CELL 9
+y.shape
+
+CODE CELL 10
+X.shape
+
+CODE CELL 11
+# Step 4 : train test split
+from sklearn.model_selection import train_test_split
+
+CODE CELL 12
+X_train, X_test, y_train, y_test = train_test_split(X,y, train_size=0.7, random_state=2529)
+X_train
+
+CODE CELL 13
+# check shape of train and test sample
+X_train.shape, X_test.shape, y_train.shape, y_test.shape
+
+CODE CELL 14
+# Step 5 : select model
+from sklearn.linear_model import LinearRegression
+model = LinearRegression()
+
+CODE CELL 15
+# Step 6 : train or fit model
+model.fit(X_train,y_train)
+
+CODE CELL 16
+model.intercept_ # this give intercept point value of best fit line
+
+CODE CELL 17
+model.coef_ # this give as the slope of best fit lineline
+
+CODE CELL 18
+# Step 7 : predict model
+y_pred = model.predict(X_test)
+
+CODE CELL 19
+y_pred # predict all value
+
+CODE CELL 20
+# Step 8 : model accuracy
+from sklearn.metrics import mean_absolute_error, mean_absolute_percentage_error, mean_squared_error
+
+CODE CELL 21
+mean_absolute_error(y_test,y_pred)
+
+CODE CELL 22
+mean_absolute_percentage_error(y_test,y_pred)
+
+MARKDOWN CELL 23
+**16% error is show\
+than 100-16=84%\
+model is 84% accurate**
+
+CODE CELL 24
+mean_squared_error(y_test,y_pred)
+
+MARKDOWN CELL 25
+# **Visualization of Actual Vs predicted result**
+
+CODE CELL 26
+import matplotlib.pyplot as plt
+plt.scatter(y_test,y_pred)
+plt.xlabel("Actual")
+plt.ylabel("Predicted")
+plt.title("Actual Vs Predicted")
+plt.show()
+
+MARKDOWN CELL 27
+# **Get Future Predictions**
+
+CODE CELL 28
+x_new = house.sample(1)
+
+CODE CELL 29
+x_new
+
+CODE CELL 30
+x_new.shape
+
+CODE CELL 31
+x_new = x_new.drop('MEDV',axis=1)
+
+CODE CELL 32
+x_new
+
+CODE CELL 33
+x_new.shape
+
+CODE CELL 34
+y_pred_new = model.predict(x_new)
+
+CODE CELL 35
+y_pred_new
+
+======================================================================
+NOTEBOOK: .\PRODIGY-ML-02\store_history.ipynb
+======================================================================
+
+CODE CELL 0
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+%matplotlib inline
+
+CODE CELL 1
+dataset = pd.read_csv('/content/clustered dataset.csv')
+
+CODE CELL 2
+dataset.head()
+
+CODE CELL 3
+dataset['Gender'] = dataset['Gender'].map({'Female': '0', 'Male': '1'})
+dataset.head()
+
+CODE CELL 4
+dataset.shape
+
+CODE CELL 5
+dataset.columns
+
+CODE CELL 6
+dataset.info()
+
+CODE CELL 7
+dataset.select_dtypes(include = ['int64', 'float64']).columns
+
+CODE CELL 8
+dataset.describe()
+
+CODE CELL 9
+dataset.isnull().values.any()
+
+CODE CELL 10
+import seaborn as sns
+sns.pairplot(dataset)
+
+CODE CELL 11
+dataset.head()
+
+CODE CELL 12
+import matplotlib.pyplot as plt
+import seaborn as sns
+sns.heatmap(dataset.corr(), annot = True)
+plt.show()
+
+CODE CELL 13
+dataframe = dataset
+
+CODE CELL 14
+from sklearn.preprocessing import StandardScaler
+sc = StandardScaler()
+dataset = sc.fit_transform(dataset)
+
+CODE CELL 15
+dataset
+
+CODE CELL 16
+from sklearn.cluster import KMeans
+
+CODE CELL 17
+from sklearn.impute import SimpleImputer
+from sklearn.cluster import KMeans
+import matplotlib.pyplot as plt
+
+# Assuming 'dataset' is a pandas DataFrame
+imputer = SimpleImputer(strategy='mean')
+dataset_imputed = imputer.fit_transform(dataset)
+
+wcss = []
+for i in range(1, 15):
+    kmeans = KMeans(n_clusters=i, init='k-means++', random_state=42)
+    kmeans.fit(dataset_imputed)
+    wcss.append(kmeans.inertia_)
+
+plt.plot(range(1, 15), wcss, 'bx-')
+plt.title('The Elbow Method')
+plt.xlabel('Number of Clusters')
+plt.ylabel('WCSS')
+plt.show()
+
+
+CODE CELL 18
+from sklearn.impute import SimpleImputer
+from sklearn.cluster import KMeans
+import matplotlib.pyplot as plt
+
+# Assuming 'dataset' is a pandas DataFrame or a NumPy array
+imputer = SimpleImputer(strategy='mean') # Create an imputer to fill missing values with the mean
+dataset_imputed = imputer.fit_transform(dataset) # Impute missing values in the dataset
+
+kmeans = KMeans(n_clusters = 5, init = 'k-means++', random_state = 0)
+y_kmeans = kmeans.fit_predict(dataset_imputed) # Fit KMeans
+
+CODE CELL 19
+y_kmeans
+
+CODE CELL 20
+y_kmeans = y_kmeans.reshape(len(y_kmeans), 1)
+
+CODE CELL 21
+bx = np.concatenate((y_kmeans, dataframe), axis = 1)
+
+CODE CELL 22
+dataframe.columns
+
+CODE CELL 23
+# Assuming 'dataframe' has the columns 'CustomerID', 'Gender', 'Age', 'Annual Income (k$)', 'Spending Score (1-100)' and two more columns
+dataframe_final = pd.DataFrame(data = bx, columns = ['Cluster_numbers','CustomerID', 'Gender', 'Age', 'Annual Income (k$)', 'Spending Score (1-100)', 'Extra Column 1', 'Extra Column 2'])
+
+CODE CELL 24
+dataframe_final.head()
+
+CODE CELL 25
+dataframe_final.to_csv('clustered dataset')
+
+======================================================================
+NOTEBOOK: .\PRODIGY-ML-03\CATS_DOGS_CLASSIFICATION.ipynb
+======================================================================
+
+CODE CELL 0
+import os
+import shutil
+import numpy as np
+import pandas as pd
+import tensorflow as tf
+import matplotlib.pyplot as plt
+import random
+import plotly.express as px
+import scipy as sp
+
+from scipy import ndimage
+from shutil import copyfile
+from tensorflow.keras.layers import Conv2D,Add,MaxPooling2D, Dense, BatchNormalization,Input
+from tensorflow.keras.models import Model
+from tensorflow.keras.optimizers import Adam
+from tensorflow.keras.callbacks import LearningRateScheduler
+from tensorflow.keras.preprocessing.image import ImageDataGenerator 
+
+
+CODE CELL 1
+class_names = ['Cat', 'Dog'] 
+
+n_dogs = len(os.listdir('/kaggle/input/microsoft-catsvsdogs-dataset/PetImages/Dog'))
+n_cats = len(os.listdir('/kaggle/input/microsoft-catsvsdogs-dataset/PetImages/Cat'))
+n_images = [n_cats, n_dogs]
+px.pie(names=class_names, values=n_images)
+
+CODE CELL 2
+try:
+    os.mkdir('/tmp/cats-v-dogs')
+    os.mkdir('/tmp/cats-v-dogs/training')
+    os.mkdir('/tmp/cats-v-dogs/validation')
+    os.mkdir('/tmp/cats-v-dogs/test')
+    os.mkdir('/tmp/cats-v-dogs/training/cats')
+    os.mkdir('/tmp/cats-v-dogs/training/dogs')
+    os.mkdir('/tmp/cats-v-dogs/validation/cats')
+    os.mkdir('/tmp/cats-v-dogs/validation/dogs')
+    os.mkdir('/tmp/cats-v-dogs/test/cats')
+    os.mkdir('/tmp/cats-v-dogs/test/dogs')
+except OSError:
+    print('Error failed to make directory')
+
+CODE CELL 3
+#Define data path
+CAT_DIR = '/kaggle/input/microsoft-catsvsdogs-dataset/PetImages/Cat'
+DOG_DIR = '/kaggle/input/microsoft-catsvsdogs-dataset/PetImages/Dog'
+
+TRAINING_DIR = "/tmp/cats-v-dogs/training/"
+VALIDATION_DIR = "/tmp/cats-v-dogs/validation/"
+
+TRAINING_CATS = os.path.join(TRAINING_DIR, "cats/")
+VALIDATION_CATS = os.path.join(VALIDATION_DIR, "cats/")
+
+TRAINING_DOGS = os.path.join(TRAINING_DIR, "dogs/")
+VALIDATION_DOGS = os.path.join(VALIDATION_DIR, "dogs/")
+
+# Define whether to include test split or not
+INCLUDE_TEST = True
+
+CODE CELL 4
+print(len(os.listdir('/tmp/cats-v-dogs/training/cats')))
+print(len(os.listdir('/tmp/cats-v-dogs/training/dogs')))
+
+print(len(os.listdir('/tmp/cats-v-dogs/validation/cats')))
+print(len(os.listdir('/tmp/cats-v-dogs/validation/dogs')))
+
+print(len(os.listdir('/tmp/cats-v-dogs/test/cats')))
+print(len(os.listdir('/tmp/cats-v-dogs/test/dogs')))
+
+CODE CELL 5
+def split_data(main_dir, training_dir, validation_dir, test_dir=None, include_test_split = True,  split_size=0.9):
+    """
+    Splits the data into train validation and test sets (optional)
+
+    Args:
+    main_dir (string):  path containing the images
+    training_dir (string):  path to be used for training
+    validation_dir (string):  path to be used for validation
+    test_dir (string):  path to be used for test
+    include_test_split (boolen):  whether to include a test split or not
+    split_size (float): size of the dataset to be used for training
+    """
+    files = []
+    for file in os.listdir(main_dir):
+        if  os.path.getsize(os.path.join(main_dir, file)): # check if the file's size isn't 0
+            files.append(file) # appends file name to a list
+
+    shuffled_files = random.sample(files,  len(files)) # shuffles the data
+    split = int(0.9 * len(shuffled_files)) #the training split casted into int for numeric rounding
+    train = shuffled_files[:split] #training split
+    split_valid_test = int(split + (len(shuffled_files)-split)/2)
+   
+    if include_test_split:
+        validation = shuffled_files[split:split_valid_test] # validation split
+        test = shuffled_files[split_valid_test:]
+    else:
+        validation = shuffled_files[split:]
+
+    for element in train:
+        copyfile(os.path.join(main_dir,  element), os.path.join(training_dir, element)) # copy files into training directory
+
+    for element in validation:
+        copyfile(os.path.join(main_dir,  element), os.path.join(validation_dir, element))# copy files into validation directory
+        
+    if include_test_split:
+        for element in test:
+            copyfile(os.path.join(main_dir,  element), os.path.join(test_dir, element)) # copy files into test directory
+    print("Split sucessful!")
+
+CODE CELL 6
+split_data(CAT_DIR, '/tmp/cats-v-dogs/training/cats', '/tmp/cats-v-dogs/validation/cats', '/tmp/cats-v-dogs/test/cats',INCLUDE_TEST, 0.9)
+split_data(DOG_DIR, '/tmp/cats-v-dogs/training/dogs', '/tmp/cats-v-dogs/validation/dogs','/tmp/cats-v-dogs/test/dogs',INCLUDE_TEST, 0.9)
+
+CODE CELL 7
+print(len(os.listdir('/tmp/cats-v-dogs/training/cats')))
+print(len(os.listdir('/tmp/cats-v-dogs/training/dogs')))
+
+print(len(os.listdir('/tmp/cats-v-dogs/validation/cats')))
+print(len(os.listdir('/tmp/cats-v-dogs/validation/dogs')))
+
+
+print(len(os.listdir('/tmp/cats-v-dogs/test/cats')))
+print(len(os.listdir('/tmp/cats-v-dogs/test/dogs')))
+
+CODE CELL 8
+train_gen = ImageDataGenerator(
+        rescale=1./255)
+
+
+validation_gen =  ImageDataGenerator(
+        rescale=1./255.)
+
+if INCLUDE_TEST:
+    test_gen =  ImageDataGenerator(
+            rescale=1./255.)
+
+
+CODE CELL 9
+train_generator = train_gen.flow_from_directory(
+        '/tmp/cats-v-dogs/training',
+        target_size=(150, 150),
+        batch_size=64,
+        class_mode='binary')
+validation_generator = validation_gen.flow_from_directory(
+        '/tmp/cats-v-dogs/validation',
+        target_size=(150, 150),
+        batch_size=64,
+        class_mode='binary')
+
+if INCLUDE_TEST:
+    test_generator = test_gen.flow_from_directory(
+        '/tmp/cats-v-dogs/validation',
+        target_size=(150, 150),
+        batch_size=64,
+        class_mode='binary')
+
+CODE CELL 10
+class_names = ['Cat', 'Dog']
+def plot_data(generator, n_images):
+    """
+    Plots random data from dataset
+    Args:
+    generator: a generator instance
+    n_images : number of images to plot
+    """
+    i = 1
+    images, labels = generator.next()
+    labels = labels.astype('int32')
+
+    plt.figure(figsize=(14, 15))
+    
+    for image, label in zip(images, labels):
+        plt.subplot(4, 3, i)
+        plt.imshow(image)
+        plt.title(class_names[label])
+        plt.axis('off')
+        i += 1
+        if i == n_images:
+            break
+    
+    plt.show()
+
+CODE CELL 11
+plot_data(train_generator,7)
+
+
+CODE CELL 12
+plot_data(validation_generator,7)
+
+
+CODE CELL 13
+if INCLUDE_TEST:
+    plot_data(test_generator, 10)
+
+CODE CELL 14
+inputs = tf.keras.layers.Input(shape=(150,150,3))
+x =  tf.keras.layers.Conv2D(32, (3,3), activation='relu')(inputs)
+x = tf.keras.layers.Conv2D(64, (3,3), activation='relu')(x)
+x = tf.keras.layers.MaxPooling2D(2,2)(x)
+
+x = tf.keras.layers.Conv2D(64, (3,3), activation='relu')(x)
+x = tf.keras.layers.Conv2D(128, (3,3), activation='relu')(x)
+x = tf.keras.layers.MaxPooling2D(2,2)(x)
+
+x = tf.keras.layers.Conv2D(128, (3,3), activation='relu')(x)
+x = tf.keras.layers.Conv2D(256, (3,3), activation='relu')(x)
+x = tf.keras.layers.GlobalAveragePooling2D()(x)
+x = Dense(1024,activation='relu')(x)
+x = tf.keras.layers.Dense(2, activation='softmax')(x) 
+
+model = Model(inputs=inputs, outputs=x)
+
+CODE CELL 15
+model.compile(optimizer=tf.keras.optimizers.RMSprop(learning_rate=0.001),
+              loss='sparse_categorical_crossentropy',
+              metrics = ['accuracy'])
+
+CODE CELL 16
+
+r = model.fit(
+        train_generator,
+        epochs=10,#Training longer could yield better results
+        validation_data=validation_generator)
+
+CODE CELL 17
+if INCLUDE_TEST:
+    model.evaluate(test_generator)
+
+MARKDOWN CELL 18
+<a name="4-2"></a>
+
+## Visualize the predicitons
+
+CODE CELL 19
+def plot_prediction(generator, n_images):
+    """
+    Test the model on random predictions
+    Args:
+    generator: a generator instance
+    n_images : number of images to plot
+
+    """
+    i = 1
+    # Get the images and the labels from the generator
+    images, labels = generator.next()
+    # Gets the model predictions
+    preds = model.predict(images)
+    predictions = np.argmax(preds, axis=1)
+    labels = labels.astype('int32')
+    plt.figure(figsize=(14, 15))
+    for image, label in zip(images, labels):
+        plt.subplot(4, 3, i)
+        plt.imshow(image)
+        if predictions[i] == labels[i]:
+            title_obj = plt.title(class_names[label])
+            plt.setp(title_obj, color='g') 
+            plt.axis('off')
+        else:
+            title_obj = plt.title(class_names[label])
+            plt.setp(title_obj, color='r') 
+            plt.axis('off')
+        i += 1
+        if i == n_images:
+            break
+    
+    plt.show()
+
+CODE CELL 20
+if INCLUDE_TEST:
+    plot_prediction(test_generator, 10)
+
+CODE CELL 21
+plot_prediction(validation_generator, 10)
+
+CODE CELL 22
+# Create a  model to visualize activation maps
+gp_weights =  model.get_layer('dense').get_weights()[0]
+activation_model = Model(model.inputs, outputs=(model.get_layer('conv2d_5').output, model.get_layer('dense_1').output))
+
+CODE CELL 23
+# Use the model to make predictions on the test generator
+images, _ = test_generator.next()
+features, results = activation_model.predict(images)
+
+CODE CELL 24
+def show_cam(image_index, features, results):
+    """
+    Shows activation maps
+    Args:
+    image_index: index of image
+    features: the extracted features
+    results: model's predictions
+    """
+    # takes the features of the chosen image
+    features_for_img = features[image_index,:,:,:]
+
+    # get the class with the highest output probability
+    prediction = np.argmax(results[image_index])
+
+    # get the gap weights at the predicted class
+    class_activation_weights = gp_weights[:,prediction]
+
+    # upsample the features to the image's original size (150 x 150)
+    class_activation_features = sp.ndimage.zoom(features_for_img, (150/30, 150/30, 1), order=2)
+
+    # compute the intensity of each feature in the CAM
+    cam_output  = np.dot(class_activation_features,class_activation_weights)
+
+    print('Predicted Class = ' +str(class_names[prediction])+ ', Probability = ' + str(results[image_index][prediction]))
+
+    # show the upsampled image
+    
+    plt.imshow(images[image_index])
+
+    # strongly classified (95% probability) images will be in green, else red
+    if results[image_index][prediction]>0.95:
+        cmap_str = 'Greens'
+    else:
+        cmap_str = 'Blues'
+
+    # overlay the cam output
+    plt.imshow(cam_output, cmap=cmap_str, alpha=0.5)
+
+    # display the image
+    plt.show()
+
+CODE CELL 25
+def show_maps(desired_class, num_maps):
+    '''
+    goes through the first 10,000 test images and generates Cam activation maps
+    Args:
+    desired_class: class to show the maps for
+    num_maps: number of maps to be generated 
+    '''
+    counter = 0
+    # go through the first 10000 images
+    for i in range(0,10000):
+        # break if we already displayed the specified number of maps
+        if counter == num_maps:
+            break
+
+        # images that match the class will be shown
+        if np.argmax(results[i]) == desired_class:
+            counter += 1
+            show_cam(i,features, results)
+
+CODE CELL 26
+show_maps(desired_class=1, num_maps=5)
+
+CODE CELL 27
+show_maps(desired_class=0, num_maps=5)
+
+======================================================================
+NOTEBOOK: .\PRODIGY-ML-04\Hand_Gesture.ipynb
+======================================================================
+
+MARKDOWN CELL 0
+<a href="https://colab.research.google.com/github/PaavaniKohli/PRODIGY_ML_04/blob/main/Hand_Gesture_Paavani.ipynb" target="_parent"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab"/></a>
+
+CODE CELL 1
+import os
+import numpy as np
+import tensorflow as tf
+from tensorflow.keras import layers, models
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import LabelEncoder
+from tensorflow.keras.preprocessing.image import ImageDataGenerator
+
+np.random.seed(42)
+tf.random.set_seed(42)
+
+IMAGE_SIZE = (128, 128)
+BATCH_SIZE = 32
+EPOCHS = 10
+
+def load_and_preprocess_data(data_dir):
+    datagen = ImageDataGenerator(rescale=1./255, validation_split=0.2)
+
+    train_generator = datagen.flow_from_directory(
+        data_dir,
+        target_size=IMAGE_SIZE,
+        batch_size=BATCH_SIZE,
+        class_mode='categorical',
+        subset='training'
+    )
+
+    validation_generator = datagen.flow_from_directory(
+        data_dir,
+        target_size=IMAGE_SIZE,
+        batch_size=BATCH_SIZE,
+        class_mode='categorical',
+        subset='validation'
+    )
+
+    return train_generator, validation_generator
+
+def create_model(num_classes):
+    model = models.Sequential()
+    model.add(layers.Conv2D(32, (3, 3), activation='relu', input_shape=(128, 128, 3)))
+    model.add(layers.MaxPooling2D((2, 2)))
+    model.add(layers.Conv2D(64, (3, 3), activation='relu'))
+    model.add(layers.MaxPooling2D((2, 2)))
+    model.add(layers.Conv2D(128, (3, 3), activation='relu'))
+    model.add(layers.MaxPooling2D((2, 2)))
+    model.add(layers.Flatten())
+    model.add(layers.Dense(512, activation='relu'))
+    model.add(layers.Dense(num_classes, activation='softmax'))
+
+    model.compile(optimizer='adam',
+                  loss='categorical_crossentropy',
+                  metrics=['accuracy'])
+
+    return model
+
+data_dir = '/content/drive/MyDrive/train_03'
+train_generator, validation_generator = load_and_preprocess_data(data_dir)
+
+num_classes = len(train_generator.class_indices)
+
+model = create_model(num_classes)
+
+history = model.fit(
+    train_generator,
+    epochs=EPOCHS,
+    validation_data=validation_generator
+)
+
+model.save('hand_gesture_model.h5')
+
+CODE CELL 2
+import numpy as np
+from tensorflow.keras.preprocessing import image
+from skimage.io import imread
+import matplotlib.pyplot as plt
+
+model = tf.keras.models.load_model('hand_gesture_model.h5')
+
+def predict_hand_gesture(image_path):
+    img = image.load_img(image_path, target_size=IMAGE_SIZE)
+    img_array = image.img_to_array(img)
+    img_array = np.expand_dims(img_array, axis=0)
+    img_array /= 255.0
+
+    prediction = model.predict(img_array)
+    predicted_class = np.argmax(prediction)
+
+    class_labels = list(train_generator.class_indices.keys())
+    predicted_gesture = class_labels[predicted_class]
+
+    return predicted_gesture
+
+image_path_to_predict = '/content/drive/MyDrive/test_03/frame_02_07_0009.png'
+predicted_gesture = predict_hand_gesture(image_path_to_predict)
+
+img=imread(image_path_to_predict)
+plt.imshow(img)
+plt.show()
+
+print(f"The predicted hand gesture is: {predicted_gesture}")
+
+======================================================================
+NOTEBOOK: .\PRODIGY-ML-05\Food Recognition and Calorie Estimation.ipynb
+======================================================================
+
+CODE CELL 0
+import os
+import cv2
+import numpy as np
+import pandas as pd
+import seaborn as sns
+import keras as keras
+import tensorflow as tf
+import matplotlib.pyplot as plt
+from keras.optimizers import Adam
+from sklearn.metrics import confusion_matrix
+from tensorflow.keras.utils import plot_model
+from tensorflow.keras.models import Sequential
+
+from tensorflow.keras.applications import vgg16,VGG19
+from sklearn.model_selection import train_test_split
+from tensorflow.keras.callbacks import EarlyStopping
+from tensorflow.keras.layers import Dense,Input,Flatten
+from tensorflow.keras.utils import load_img,img_to_array
+from tensorflow.keras.layers import Conv2D,MaxPooling2D,Dropout
+from tensorflow.keras.preprocessing.image import ImageDataGenerator
+#from keras.src.layers.pooling.average_pooling2d import AvgPool2D
+from tensorflow.keras.applications.densenet import DenseNet121, DenseNet169, DenseNet201
+
+from keras.applications.inception_v3 import InceptionV3
+from keras.applications.inception_v3 import preprocess_input, decode_predictions
+from keras.preprocessing import image
+from keras.layers import Input
+from keras.models import Sequential, Model
+from keras.layers import Dense, Dropout, Activation, Flatten
+from keras.layers import Convolution2D, MaxPooling2D, ZeroPadding2D, GlobalAveragePooling2D, AveragePooling2D
+from keras.callbacks import ModelCheckpoint, CSVLogger, LearningRateScheduler, ReduceLROnPlateau
+from keras.optimizers import SGD
+from keras.regularizers import l2
+import keras.backend as K
+import math
+
+CODE CELL 1
+print("Inpute Files Directory")
+print(os.listdir('/kaggle/input/food-101/food-101/food-101'))
+
+print("\nMeta Files Directory")
+print(os.listdir('/kaggle/input/food-101/food-101/food-101/meta'))
+
+CODE CELL 2
+print(os.listdir('/kaggle/input/food-101/food-101/food-101/images'))
+
+CODE CELL 3
+classes = ['macarons', 'french_toast', 'lobster_bisque', 'prime_rib', 'pork_chop', 'guacamole', 'baby_back_ribs', 
+           'mussels', 'beef_carpaccio', 'poutine', 'hot_and_sour_soup', 'seaweed_salad', 'foie_gras', 'dumplings',
+           'peking_duck', 'takoyaki', 'bibimbap', 'falafel', 'pulled_pork_sandwich', 'lobster_roll_sandwich',
+           'carrot_cake', 'beet_salad', 'panna_cotta', 'donuts', 'red_velvet_cake', 'grilled_cheese_sandwich',
+           'cannoli', 'spring_rolls', 'shrimp_and_grits', 'clam_chowder', 'omelette', 'fried_calamari', 
+           'caprese_salad', 'oysters', 'scallops', 'ramen', 'grilled_salmon', 'croque_madame', 'filet_mignon',
+           'hamburger', 'spaghetti_carbonara', 'miso_soup', 'bread_pudding', 'lasagna', 'crab_cakes', 'cheesecake',
+           'spaghetti_bolognese', 'cup_cakes', 'creme_brulee', 'waffles', 'fish_and_chips', 'paella',
+           'macaroni_and_cheese', 'chocolate_mousse', 'ravioli', 'chicken_curry', 'caesar_salad', 'nachos',
+           'tiramisu', 'frozen_yogurt', 'ice_cream', 'risotto', 'club_sandwich', 'strawberry_shortcake', 'steak', 
+           'churros', 'garlic_bread', 'baklava', 'bruschetta', 'hummus', 'chicken_wings', 'greek_salad', 
+           'tuna_tartare', 'chocolate_cake', 'gyoza', 'eggs_benedict', 'deviled_eggs', 'samosa', 'sushi',
+           'breakfast_burrito', 'ceviche', 'beef_tartare', 'apple_pie', '.DS_Store', 'huevos_rancheros', 'beignets', 
+           'pizza', 'edamame', 'french_onion_soup', 'hot_dog', 'tacos', 'chicken_quesadilla', 'pho', 'gnocchi', 
+           'pancakes', 'fried_rice', 'cheese_plate', 'onion_rings', 'escargots', 'sashimi', 'pad_thai', 'french_fries']
+classes.sort()
+print(len(classes))
+classes
+classes = classes[1:]
+print(len(classes))
+classes
+
+CODE CELL 4
+s = """Apple Pie: ~2.5 calories per gram
+Baby Back Ribs: ~3.5 calories per gram
+Baklava: ~5 calories per gram
+Beef Carpaccio: ~2 calories per gram
+Beef Tartare: ~2.5 calories per gram
+Beet Salad: ~0.5 calories per gram
+Beignets: ~3.5 calories per gram
+Bibimbap: ~1.5 calories per gram
+Bread Pudding: ~2.5 calories per gram
+Breakfast Burrito: ~2 calories per gram
+Bruschetta: ~1 calorie per gram
+Caesar Salad: ~0.5 calories per gram
+Cannoli: ~3.5 calories per gram
+Caprese Salad: ~1 calorie per gram
+Carrot Cake: ~3.5 calories per gram
+Ceviche: ~0.5 calories per gram
+Cheese Plate: ~3.5 calories per gram
+Cheesecake: ~3.5 calories per gram
+Chicken Curry: ~1.5 calories per gram
+Chicken Quesadilla: ~2.5 calories per gram
+Chicken Wings: ~3 calories per gram
+Chocolate Cake: ~4 calories per gram
+Chocolate Mousse: ~3 calories per gram
+Churros: ~4 calories per gram
+Clam Chowder: ~1.5 calories per gram
+Club Sandwich: ~2.5 calories per gram
+Crab Cakes: ~2 calories per gram
+Creme Brulee: ~3.5 calories per gram
+Croque Madame: ~3 calories per gram
+Cupcakes: ~3.5 calories per gram
+Deviled Eggs: ~1 calorie per gram
+Donuts: ~4 calories per gram
+Dumplings: ~2.5 calories per gram
+Edamame: ~1 calorie per gram
+Eggs Benedict: ~2.5 calories per gram
+Escargots: ~1 calorie per gram
+Falafel: ~2 calories per gram
+Filet Mignon: ~2.5 calories per gram
+Fish and Chips: ~2.5 calories per gram
+Foie Gras: ~4.5 calories per gram
+French Fries: ~3.5 calories per gram
+French Onion Soup: ~1 calorie per gram
+French Toast: ~2 calories per gram
+Fried Calamari: ~2.5 calories per gram
+Fried Rice: ~1.5 calories per gram
+Frozen Yogurt: ~1 calorie per gram
+Garlic Bread: ~4 calories per gram
+Gnocchi: ~1.5 calories per gram
+Greek Salad: ~0.5 calories per gram
+Grilled Cheese Sandwich: ~3 calories per gram
+Grilled Salmon: ~2 calories per gram
+Guacamole: ~2 calories per gram
+Gyoza: ~2 calories per gram
+Hamburger: ~3.5 calories per gram
+Hot and Sour Soup: ~0.5 calories per gram
+Hot Dog: ~3.5 calories per gram
+Huevos Rancheros: ~2 calories per gram
+Hummus: ~1.5 calories per gram
+Ice Cream: ~2 calories per gram
+Lasagna: ~1.5 calories per gram
+Lobster Bisque: ~1 calorie per gram
+Lobster Roll Sandwich: ~2.5 calories per gram
+Macaroni and Cheese: ~3 calories per gram
+Macarons: ~4 calories per gram
+Miso Soup: ~0.5 calories per gram
+Mussels: ~0.5 calories per gram
+Nachos: ~2.5 calories per gram
+Omelette: ~1.5 calories per gram
+Onion Rings: ~2.5 calories per gram
+Oysters: ~0.5 calories per gram
+Pad Thai: ~2 calories per gram
+Paella: ~1.5 calories per gram
+Pancakes: ~2 calories per gram
+Panna Cotta: ~3.5 calories per gram
+Peking Duck: ~4 calories per gram
+Pho: ~1 calorie per gram
+Pizza: ~2.5 calories per gram
+Pork Chop: ~2.5 calories per gram
+Poutine: ~2.5 calories per gram
+Prime Rib: ~2.5 calories per gram
+Pulled Pork Sandwich: ~2.5 calories per gram
+Ramen: ~1 calorie per gram
+Ravioli: ~1.5 calories per gram
+Red Velvet Cake: ~4 calories per gram
+Risotto: ~1.5 calories per gram
+Samosa: ~2 calories per gram
+Sashimi
+
+CODE CELL 5
+# img = cv2.imread('/kaggle/input/food-101/food-101/food-101/images/apple_pie/100.jpeg')
+# print(img.shape)
+
+CODE CELL 6
+train_datagen = ImageDataGenerator(rescale = 1./255,
+                                  validation_split = 0.1)
+
+train_data = train_datagen.flow_from_directory('/kaggle/input/food-101/food-101/food-101/images/',
+                                              target_size = (224,224),
+                                              batch_size=100,
+                                              class_mode='categorical',
+                                              shuffle=True,
+                                              subset='training')
+
+test_data = train_datagen.flow_from_directory('/kaggle/input/food-101/food-101/food-101/images/',
+                                               target_size=(224,224),
+                                               batch_size=100,
+                                               class_mode='categorical',
+                                               shuffle=False,
+                                               subset='validation')
+
+CODE CELL 7
+train_data.image_shape
+
+CODE CELL 8
+print(np.unique(train_data.labels))
+train_data.class_indices
+
+CODE CELL 9
+new_input = Input(shape=(224,224,3))
+base_model = DenseNet201(weights = 'imagenet',
+                        include_top = False,
+                        input_tensor = new_input)
+
+CODE CELL 10
+for layer in base_model.layers[:]:
+  layer.trainable = False
+
+CODE CELL 11
+model_dn = Sequential()
+model_dn.add(base_model)
+model_dn.add(Flatten())
+model_dn.add(Dense(1000, activation='relu'))
+model_dn.add(Dense(1000, activation='relu'))
+model_dn.add(Dense(101, activation='softmax'))
+model_dn.summary()
+
+CODE CELL 12
+model_dn.compile(loss='categorical_crossentropy',optimizer=Adam(learning_rate=0.001), metrics=['accuracy'])
+
+results_dn = model_dn.fit(train_data, epochs=15, validation_data=test_data,
+                  steps_per_epoch=len(train_data), validation_steps=len(test_data),
+                  callbacks = EarlyStopping(patience=5, monitor='val_accuracy',restore_best_weights=True)
+                  )
+
+CODE CELL 13
+vgg = VGG19(weights='imagenet', include_top=False, input_shape=(224,224,3))
+vgg.summary()
+
+CODE CELL 14
+for layer in vgg.layers:
+    layer.trainable = False
+vgg.summary()
+
+CODE CELL 15
+model_vgg = Sequential()
+model_vgg.add(vgg)
+model_vgg.add(Flatten())
+model_vgg.add(Dense(4096, activation='relu'))
+model_vgg.add(Dense(4096, activation='relu'))
+model_vgg.add(Dropout(0.25))
+model_vgg.add(Dense(101, activation='softmax'))
+model_vgg.summary()
+
+CODE CELL 16
+model_vgg.compile(loss='categorical_crossentropy',optimizer=Adam(learning_rate=0.001), metrics=['accuracy'])
+
+results_vgg = model_vgg.fit(train_data, epochs=5, validation_data=test_data,
+                  steps_per_epoch=len(train_data), validation_steps=len(test_data),
+                  callbacks = EarlyStopping(patience=5, monitor='val_accuracy',restore_best_weights=True)
+                  )
+
+CODE CELL 17
+from keras.applications import InceptionV3
+from keras.layers import Input, AveragePooling2D, Dropout, Flatten, Dense
+from keras.models import Model
+from keras.regularizers import l2
+
+# Assuming other parts of your code remain unchanged
+
+inception = InceptionV3(weights='imagenet', include_top=False, input_tensor=Input(shape=(224, 224, 3)))
+
+x = inception.output
+x = AveragePooling2D(pool_size=(2, 2))(x)
+x = Dropout(0.5)(x)
+x = Flatten()(x)
+x = Dense(101, kernel_initializer='glorot_uniform', kernel_regularizer=l2(0.0005), activation='softmax')(x)
+
+model_incep = Model(inputs=inception.input, outputs=x)
+model_incep.summary()
+
+
+CODE CELL 18
+from keras.optimizers import SGD
+
+opt = SGD(learning_rate=0.1, momentum=0.9)
+model_incep.compile(optimizer=opt, loss='categorical_crossentropy', metrics=['accuracy'])
+
+
+CODE CELL 19
+result_incep = model_incep.fit(train_data,epochs=10,validation_data=test_data,steps_per_epoch=len(train_data),validation_steps=len(test_data),callbacks=[EarlyStopping(patience=5,monitor='val_accuracy',restore_best_weights=True)])
+
+MARKDOWN CELL 20
+DenseNet201 is best option by observing comparisons
+
+CODE CELL 21
+donuts = load_img("/kaggle/input/food-101/food-101/food-101/images/donuts/2563686.jpg",target_size=(224,224,3))
+donuts
+
+CODE CELL 22
+pizza = load_img("/kaggle/input/food-101/food-101/food-101/images/pizza/768276.jpg",target_size=(224,224,3))
+pizza
+
+CODE CELL 23
+ice_cream = load_img("/kaggle/input/food-101/food-101/food-101/images/ice_cream/579407.jpg",target_size=(224,224))
+ice_cream
+
+CODE CELL 24
+donuts = img_to_array(donuts)
+pizza = img_to_array(pizza)
+ice_cream = img_to_array(ice_cream)
+
+donuts = donuts/255
+pizza = pizza/255
+ice_cream = ice_cream/255
+
+
+donuts = donuts.reshape(1,224,224,3)
+pizza = pizza.reshape(1,224,224,3)
+ice_cream = ice_cream.reshape(1,224,224,3)
+
+CODE CELL 25
+p1 = (model_dn.predict(donuts)).argmax()
+
+print("Class ",p1,": ",classes[p1],sep='')
+
+CODE CELL 26
+p2 = (model_dn.predict(pizza)).argmax()
+
+print("Class ",p2,": ",classes[p2],sep='')
+
+CODE CELL 27
+p3 = (model_dn.predict(ice_cream)).argmax()
+
+print("Class ",p3,": ",classes[p3],sep='')
+
+======================================================================
+NOTEBOOK: PRODIGY-ML-01\house_price_prediction.ipynb
+======================================================================
+
+CODE CELL 0
+# Step 1 : import library
+import pandas as pd
+
+CODE CELL 1
+# Step 2 : import data
+house = pd.read_csv('/content/train.csv')
+
+CODE CELL 2
+house.head()
+
+CODE CELL 3
+house.info()
+
+CODE CELL 4
+house.describe()
+
+CODE CELL 5
+house.columns
+
+CODE CELL 6
+house.shape
+
+CODE CELL 7
+# step 3: define target (y) and features (x)
+house.columns
+
+CODE CELL 8
+y = house['MEDV']
+X = house.drop(['MEDV'],axis=1)
+
+CODE CELL 9
+y.shape
+
+CODE CELL 10
+X.shape
+
+CODE CELL 11
+# Step 4 : train test split
+from sklearn.model_selection import train_test_split
+
+CODE CELL 12
+X_train, X_test, y_train, y_test = train_test_split(X,y, train_size=0.7, random_state=2529)
+X_train
+
+CODE CELL 13
+# check shape of train and test sample
+X_train.shape, X_test.shape, y_train.shape, y_test.shape
+
+CODE CELL 14
+# Step 5 : select model
+from sklearn.linear_model import LinearRegression
+model = LinearRegression()
+
+CODE CELL 15
+# Step 6 : train or fit model
+model.fit(X_train,y_train)
+
+CODE CELL 16
+model.intercept_ # this give intercept point value of best fit line
+
+CODE CELL 17
+model.coef_ # this give as the slope of best fit lineline
+
+CODE CELL 18
+# Step 7 : predict model
+y_pred = model.predict(X_test)
+
+CODE CELL 19
+y_pred # predict all value
+
+CODE CELL 20
+# Step 8 : model accuracy
+from sklearn.metrics import mean_absolute_error, mean_absolute_percentage_error, mean_squared_error
+
+CODE CELL 21
+mean_absolute_error(y_test,y_pred)
+
+CODE CELL 22
+mean_absolute_percentage_error(y_test,y_pred)
+
+MARKDOWN CELL 23
+**16% error is show\
+than 100-16=84%\
+model is 84% accurate**
+
+CODE CELL 24
+mean_squared_error(y_test,y_pred)
+
+MARKDOWN CELL 25
+# **Visualization of Actual Vs predicted result**
+
+CODE CELL 26
+import matplotlib.pyplot as plt
+plt.scatter(y_test,y_pred)
+plt.xlabel("Actual")
+plt.ylabel("Predicted")
+plt.title("Actual Vs Predicted")
+plt.show()
+
+MARKDOWN CELL 27
+# **Get Future Predictions**
+
+CODE CELL 28
+x_new = house.sample(1)
+
+CODE CELL 29
+x_new
+
+CODE CELL 30
+x_new.shape
+
+CODE CELL 31
+x_new = x_new.drop('MEDV',axis=1)
+
+CODE CELL 32
+x_new
+
+CODE CELL 33
+x_new.shape
+
+CODE CELL 34
+y_pred_new = model.predict(x_new)
+
+CODE CELL 35
+y_pred_new
+
+======================================================================
+NOTEBOOK: PRODIGY-ML-02\store_history.ipynb
+======================================================================
+
+CODE CELL 0
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+%matplotlib inline
+
+CODE CELL 1
+dataset = pd.read_csv('/content/clustered dataset.csv')
+
+CODE CELL 2
+dataset.head()
+
+CODE CELL 3
+dataset['Gender'] = dataset['Gender'].map({'Female': '0', 'Male': '1'})
+dataset.head()
+
+CODE CELL 4
+dataset.shape
+
+CODE CELL 5
+dataset.columns
+
+CODE CELL 6
+dataset.info()
+
+CODE CELL 7
+dataset.select_dtypes(include = ['int64', 'float64']).columns
+
+CODE CELL 8
+dataset.describe()
+
+CODE CELL 9
+dataset.isnull().values.any()
+
+CODE CELL 10
+import seaborn as sns
+sns.pairplot(dataset)
+
+CODE CELL 11
+dataset.head()
+
+CODE CELL 12
+import matplotlib.pyplot as plt
+import seaborn as sns
+sns.heatmap(dataset.corr(), annot = True)
+plt.show()
+
+CODE CELL 13
+dataframe = dataset
+
+CODE CELL 14
+from sklearn.preprocessing import StandardScaler
+sc = StandardScaler()
+dataset = sc.fit_transform(dataset)
+
+CODE CELL 15
+dataset
+
+CODE CELL 16
+from sklearn.cluster import KMeans
+
+CODE CELL 17
+from sklearn.impute import SimpleImputer
+from sklearn.cluster import KMeans
+import matplotlib.pyplot as plt
+
+# Assuming 'dataset' is a pandas DataFrame
+imputer = SimpleImputer(strategy='mean')
+dataset_imputed = imputer.fit_transform(dataset)
+
+wcss = []
+for i in range(1, 15):
+    kmeans = KMeans(n_clusters=i, init='k-means++', random_state=42)
+    kmeans.fit(dataset_imputed)
+    wcss.append(kmeans.inertia_)
+
+plt.plot(range(1, 15), wcss, 'bx-')
+plt.title('The Elbow Method')
+plt.xlabel('Number of Clusters')
+plt.ylabel('WCSS')
+plt.show()
+
+
+CODE CELL 18
+from sklearn.impute import SimpleImputer
+from sklearn.cluster import KMeans
+import matplotlib.pyplot as plt
+
+# Assuming 'dataset' is a pandas DataFrame or a NumPy array
+imputer = SimpleImputer(strategy='mean') # Create an imputer to fill missing values with the mean
+dataset_imputed = imputer.fit_transform(dataset) # Impute missing values in the dataset
+
+kmeans = KMeans(n_clusters = 5, init = 'k-means++', random_state = 0)
+y_kmeans = kmeans.fit_predict(dataset_imputed) # Fit KMeans
+
+CODE CELL 19
+y_kmeans
+
+CODE CELL 20
+y_kmeans = y_kmeans.reshape(len(y_kmeans), 1)
+
+CODE CELL 21
+bx = np.concatenate((y_kmeans, dataframe), axis = 1)
+
+CODE CELL 22
+dataframe.columns
+
+CODE CELL 23
+# Assuming 'dataframe' has the columns 'CustomerID', 'Gender', 'Age', 'Annual Income (k$)', 'Spending Score (1-100)' and two more columns
+dataframe_final = pd.DataFrame(data = bx, columns = ['Cluster_numbers','CustomerID', 'Gender', 'Age', 'Annual Income (k$)', 'Spending Score (1-100)', 'Extra Column 1', 'Extra Column 2'])
+
+CODE CELL 24
+dataframe_final.head()
+
+CODE CELL 25
+dataframe_final.to_csv('clustered dataset')
+
+======================================================================
+NOTEBOOK: PRODIGY-ML-03\CATS_DOGS_CLASSIFICATION.ipynb
+======================================================================
+
+CODE CELL 0
+import os
+import shutil
+import numpy as np
+import pandas as pd
+import tensorflow as tf
+import matplotlib.pyplot as plt
+import random
+import plotly.express as px
+import scipy as sp
+
+from scipy import ndimage
+from shutil import copyfile
+from tensorflow.keras.layers import Conv2D,Add,MaxPooling2D, Dense, BatchNormalization,Input
+from tensorflow.keras.models import Model
+from tensorflow.keras.optimizers import Adam
+from tensorflow.keras.callbacks import LearningRateScheduler
+from tensorflow.keras.preprocessing.image import ImageDataGenerator 
+
+
+CODE CELL 1
+class_names = ['Cat', 'Dog'] 
+
+n_dogs = len(os.listdir('/kaggle/input/microsoft-catsvsdogs-dataset/PetImages/Dog'))
+n_cats = len(os.listdir('/kaggle/input/microsoft-catsvsdogs-dataset/PetImages/Cat'))
+n_images = [n_cats, n_dogs]
+px.pie(names=class_names, values=n_images)
+
+CODE CELL 2
+try:
+    os.mkdir('/tmp/cats-v-dogs')
+    os.mkdir('/tmp/cats-v-dogs/training')
+    os.mkdir('/tmp/cats-v-dogs/validation')
+    os.mkdir('/tmp/cats-v-dogs/test')
+    os.mkdir('/tmp/cats-v-dogs/training/cats')
+    os.mkdir('/tmp/cats-v-dogs/training/dogs')
+    os.mkdir('/tmp/cats-v-dogs/validation/cats')
+    os.mkdir('/tmp/cats-v-dogs/validation/dogs')
+    os.mkdir('/tmp/cats-v-dogs/test/cats')
+    os.mkdir('/tmp/cats-v-dogs/test/dogs')
+except OSError:
+    print('Error failed to make directory')
+
+CODE CELL 3
+#Define data path
+CAT_DIR = '/kaggle/input/microsoft-catsvsdogs-dataset/PetImages/Cat'
+DOG_DIR = '/kaggle/input/microsoft-catsvsdogs-dataset/PetImages/Dog'
+
+TRAINING_DIR = "/tmp/cats-v-dogs/training/"
+VALIDATION_DIR = "/tmp/cats-v-dogs/validation/"
+
+TRAINING_CATS = os.path.join(TRAINING_DIR, "cats/")
+VALIDATION_CATS = os.path.join(VALIDATION_DIR, "cats/")
+
+TRAINING_DOGS = os.path.join(TRAINING_DIR, "dogs/")
+VALIDATION_DOGS = os.path.join(VALIDATION_DIR, "dogs/")
+
+# Define whether to include test split or not
+INCLUDE_TEST = True
+
+CODE CELL 4
+print(len(os.listdir('/tmp/cats-v-dogs/training/cats')))
+print(len(os.listdir('/tmp/cats-v-dogs/training/dogs')))
+
+print(len(os.listdir('/tmp/cats-v-dogs/validation/cats')))
+print(len(os.listdir('/tmp/cats-v-dogs/validation/dogs')))
+
+print(len(os.listdir('/tmp/cats-v-dogs/test/cats')))
+print(len(os.listdir('/tmp/cats-v-dogs/test/dogs')))
+
+CODE CELL 5
+def split_data(main_dir, training_dir, validation_dir, test_dir=None, include_test_split = True,  split_size=0.9):
+    """
+    Splits the data into train validation and test sets (optional)
+
+    Args:
+    main_dir (string):  path containing the images
+    training_dir (string):  path to be used for training
+    validation_dir (string):  path to be used for validation
+    test_dir (string):  path to be used for test
+    include_test_split (boolen):  whether to include a test split or not
+    split_size (float): size of the dataset to be used for training
+    """
+    files = []
+    for file in os.listdir(main_dir):
+        if  os.path.getsize(os.path.join(main_dir, file)): # check if the file's size isn't 0
+            files.append(file) # appends file name to a list
+
+    shuffled_files = random.sample(files,  len(files)) # shuffles the data
+    split = int(0.9 * len(shuffled_files)) #the training split casted into int for numeric rounding
+    train = shuffled_files[:split] #training split
+    split_valid_test = int(split + (len(shuffled_files)-split)/2)
+   
+    if include_test_split:
+        validation = shuffled_files[split:split_valid_test] # validation split
+        test = shuffled_files[split_valid_test:]
+    else:
+        validation = shuffled_files[split:]
+
+    for element in train:
+        copyfile(os.path.join(main_dir,  element), os.path.join(training_dir, element)) # copy files into training directory
+
+    for element in validation:
+        copyfile(os.path.join(main_dir,  element), os.path.join(validation_dir, element))# copy files into validation directory
+        
+    if include_test_split:
+        for element in test:
+            copyfile(os.path.join(main_dir,  element), os.path.join(test_dir, element)) # copy files into test directory
+    print("Split sucessful!")
+
+CODE CELL 6
+split_data(CAT_DIR, '/tmp/cats-v-dogs/training/cats', '/tmp/cats-v-dogs/validation/cats', '/tmp/cats-v-dogs/test/cats',INCLUDE_TEST, 0.9)
+split_data(DOG_DIR, '/tmp/cats-v-dogs/training/dogs', '/tmp/cats-v-dogs/validation/dogs','/tmp/cats-v-dogs/test/dogs',INCLUDE_TEST, 0.9)
+
+CODE CELL 7
+print(len(os.listdir('/tmp/cats-v-dogs/training/cats')))
+print(len(os.listdir('/tmp/cats-v-dogs/training/dogs')))
+
+print(len(os.listdir('/tmp/cats-v-dogs/validation/cats')))
+print(len(os.listdir('/tmp/cats-v-dogs/validation/dogs')))
+
+
+print(len(os.listdir('/tmp/cats-v-dogs/test/cats')))
+print(len(os.listdir('/tmp/cats-v-dogs/test/dogs')))
+
+CODE CELL 8
+train_gen = ImageDataGenerator(
+        rescale=1./255)
+
+
+validation_gen =  ImageDataGenerator(
+        rescale=1./255.)
+
+if INCLUDE_TEST:
+    test_gen =  ImageDataGenerator(
+            rescale=1./255.)
+
+
+CODE CELL 9
+train_generator = train_gen.flow_from_directory(
+        '/tmp/cats-v-dogs/training',
+        target_size=(150, 150),
+        batch_size=64,
+        class_mode='binary')
+validation_generator = validation_gen.flow_from_directory(
+        '/tmp/cats-v-dogs/validation',
+        target_size=(150, 150),
+        batch_size=64,
+        class_mode='binary')
+
+if INCLUDE_TEST:
+    test_generator = test_gen.flow_from_directory(
+        '/tmp/cats-v-dogs/validation',
+        target_size=(150, 150),
+        batch_size=64,
+        class_mode='binary')
+
+CODE CELL 10
+class_names = ['Cat', 'Dog']
+def plot_data(generator, n_images):
+    """
+    Plots random data from dataset
+    Args:
+    generator: a generator instance
+    n_images : number of images to plot
+    """
+    i = 1
+    images, labels = generator.next()
+    labels = labels.astype('int32')
+
+    plt.figure(figsize=(14, 15))
+    
+    for image, label in zip(images, labels):
+        plt.subplot(4, 3, i)
+        plt.imshow(image)
+        plt.title(class_names[label])
+        plt.axis('off')
+        i += 1
+        if i == n_images:
+            break
+    
+    plt.show()
+
+CODE CELL 11
+plot_data(train_generator,7)
+
+
+CODE CELL 12
+plot_data(validation_generator,7)
+
+
+CODE CELL 13
+if INCLUDE_TEST:
+    plot_data(test_generator, 10)
+
+CODE CELL 14
+inputs = tf.keras.layers.Input(shape=(150,150,3))
+x =  tf.keras.layers.Conv2D(32, (3,3), activation='relu')(inputs)
+x = tf.keras.layers.Conv2D(64, (3,3), activation='relu')(x)
+x = tf.keras.layers.MaxPooling2D(2,2)(x)
+
+x = tf.keras.layers.Conv2D(64, (3,3), activation='relu')(x)
+x = tf.keras.layers.Conv2D(128, (3,3), activation='relu')(x)
+x = tf.keras.layers.MaxPooling2D(2,2)(x)
+
+x = tf.keras.layers.Conv2D(128, (3,3), activation='relu')(x)
+x = tf.keras.layers.Conv2D(256, (3,3), activation='relu')(x)
+x = tf.keras.layers.GlobalAveragePooling2D()(x)
+x = Dense(1024,activation='relu')(x)
+x = tf.keras.layers.Dense(2, activation='softmax')(x) 
+
+model = Model(inputs=inputs, outputs=x)
+
+CODE CELL 15
+model.compile(optimizer=tf.keras.optimizers.RMSprop(learning_rate=0.001),
+              loss='sparse_categorical_crossentropy',
+              metrics = ['accuracy'])
+
+CODE CELL 16
+
+r = model.fit(
+        train_generator,
+        epochs=10,#Training longer could yield better results
+        validation_data=validation_generator)
+
+CODE CELL 17
+if INCLUDE_TEST:
+    model.evaluate(test_generator)
+
+MARKDOWN CELL 18
+<a name="4-2"></a>
+
+## Visualize the predicitons
+
+CODE CELL 19
+def plot_prediction(generator, n_images):
+    """
+    Test the model on random predictions
+    Args:
+    generator: a generator instance
+    n_images : number of images to plot
+
+    """
+    i = 1
+    # Get the images and the labels from the generator
+    images, labels = generator.next()
+    # Gets the model predictions
+    preds = model.predict(images)
+    predictions = np.argmax(preds, axis=1)
+    labels = labels.astype('int32')
+    plt.figure(figsize=(14, 15))
+    for image, label in zip(images, labels):
+        plt.subplot(4, 3, i)
+        plt.imshow(image)
+        if predictions[i] == labels[i]:
+            title_obj = plt.title(class_names[label])
+            plt.setp(title_obj, color='g') 
+            plt.axis('off')
+        else:
+            title_obj = plt.title(class_names[label])
+            plt.setp(title_obj, color='r') 
+            plt.axis('off')
+        i += 1
+        if i == n_images:
+            break
+    
+    plt.show()
+
+CODE CELL 20
+if INCLUDE_TEST:
+    plot_prediction(test_generator, 10)
+
+CODE CELL 21
+plot_prediction(validation_generator, 10)
+
+CODE CELL 22
+# Create a  model to visualize activation maps
+gp_weights =  model.get_layer('dense').get_weights()[0]
+activation_model = Model(model.inputs, outputs=(model.get_layer('conv2d_5').output, model.get_layer('dense_1').output))
+
+CODE CELL 23
+# Use the model to make predictions on the test generator
+images, _ = test_generator.next()
+features, results = activation_model.predict(images)
+
+CODE CELL 24
+def show_cam(image_index, features, results):
+    """
+    Shows activation maps
+    Args:
+    image_index: index of image
+    features: the extracted features
+    results: model's predictions
+    """
+    # takes the features of the chosen image
+    features_for_img = features[image_index,:,:,:]
+
+    # get the class with the highest output probability
+    prediction = np.argmax(results[image_index])
+
+    # get the gap weights at the predicted class
+    class_activation_weights = gp_weights[:,prediction]
+
+    # upsample the features to the image's original size (150 x 150)
+    class_activation_features = sp.ndimage.zoom(features_for_img, (150/30, 150/30, 1), order=2)
+
+    # compute the intensity of each feature in the CAM
+    cam_output  = np.dot(class_activation_features,class_activation_weights)
+
+    print('Predicted Class = ' +str(class_names[prediction])+ ', Probability = ' + str(results[image_index][prediction]))
+
+    # show the upsampled image
+    
+    plt.imshow(images[image_index])
+
+    # strongly classified (95% probability) images will be in green, else red
+    if results[image_index][prediction]>0.95:
+        cmap_str = 'Greens'
+    else:
+        cmap_str = 'Blues'
+
+    # overlay the cam output
+    plt.imshow(cam_output, cmap=cmap_str, alpha=0.5)
+
+    # display the image
+    plt.show()
+
+CODE CELL 25
+def show_maps(desired_class, num_maps):
+    '''
+    goes through the first 10,000 test images and generates Cam activation maps
+    Args:
+    desired_class: class to show the maps for
+    num_maps: number of maps to be generated 
+    '''
+    counter = 0
+    # go through the first 10000 images
+    for i in range(0,10000):
+        # break if we already displayed the specified number of maps
+        if counter == num_maps:
+            break
+
+        # images that match the class will be shown
+        if np.argmax(results[i]) == desired_class:
+            counter += 1
+            show_cam(i,features, results)
+
+CODE CELL 26
+show_maps(desired_class=1, num_maps=5)
+
+CODE CELL 27
+show_maps(desired_class=0, num_maps=5)
+
+======================================================================
+NOTEBOOK: PRODIGY-ML-04\Hand_Gesture.ipynb
+======================================================================
+
+MARKDOWN CELL 0
+<a href="https://colab.research.google.com/github/PaavaniKohli/PRODIGY_ML_04/blob/main/Hand_Gesture_Paavani.ipynb" target="_parent"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab"/></a>
+
+CODE CELL 1
+import os
+import numpy as np
+import tensorflow as tf
+from tensorflow.keras import layers, models
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import LabelEncoder
+from tensorflow.keras.preprocessing.image import ImageDataGenerator
+
+np.random.seed(42)
+tf.random.set_seed(42)
+
+IMAGE_SIZE = (128, 128)
+BATCH_SIZE = 32
+EPOCHS = 10
+
+def load_and_preprocess_data(data_dir):
+    datagen = ImageDataGenerator(rescale=1./255, validation_split=0.2)
+
+    train_generator = datagen.flow_from_directory(
+        data_dir,
+        target_size=IMAGE_SIZE,
+        batch_size=BATCH_SIZE,
+        class_mode='categorical',
+        subset='training'
+    )
+
+    validation_generator = datagen.flow_from_directory(
+        data_dir,
+        target_size=IMAGE_SIZE,
+        batch_size=BATCH_SIZE,
+        class_mode='categorical',
+        subset='validation'
+    )
+
+    return train_generator, validation_generator
+
+def create_model(num_classes):
+    model = models.Sequential()
+    model.add(layers.Conv2D(32, (3, 3), activation='relu', input_shape=(128, 128, 3)))
+    model.add(layers.MaxPooling2D((2, 2)))
+    model.add(layers.Conv2D(64, (3, 3), activation='relu'))
+    model.add(layers.MaxPooling2D((2, 2)))
+    model.add(layers.Conv2D(128, (3, 3), activation='relu'))
+    model.add(layers.MaxPooling2D((2, 2)))
+    model.add(layers.Flatten())
+    model.add(layers.Dense(512, activation='relu'))
+    model.add(layers.Dense(num_classes, activation='softmax'))
+
+    model.compile(optimizer='adam',
+                  loss='categorical_crossentropy',
+                  metrics=['accuracy'])
+
+    return model
+
+data_dir = '/content/drive/MyDrive/train_03'
+train_generator, validation_generator = load_and_preprocess_data(data_dir)
+
+num_classes = len(train_generator.class_indices)
+
+model = create_model(num_classes)
+
+history = model.fit(
+    train_generator,
+    epochs=EPOCHS,
+    validation_data=validation_generator
+)
+
+model.save('hand_gesture_model.h5')
+
+CODE CELL 2
+import numpy as np
+from tensorflow.keras.preprocessing import image
+from skimage.io import imread
+import matplotlib.pyplot as plt
+
+model = tf.keras.models.load_model('hand_gesture_model.h5')
+
+def predict_hand_gesture(image_path):
+    img = image.load_img(image_path, target_size=IMAGE_SIZE)
+    img_array = image.img_to_array(img)
+    img_array = np.expand_dims(img_array, axis=0)
+    img_array /= 255.0
+
+    prediction = model.predict(img_array)
+    predicted_class = np.argmax(prediction)
+
+    class_labels = list(train_generator.class_indices.keys())
+    predicted_gesture = class_labels[predicted_class]
+
+    return predicted_gesture
+
+image_path_to_predict = '/content/drive/MyDrive/test_03/frame_02_07_0009.png'
+predicted_gesture = predict_hand_gesture(image_path_to_predict)
+
+img=imread(image_path_to_predict)
+plt.imshow(img)
+plt.show()
+
+print(f"The predicted hand gesture is: {predicted_gesture}")
+
+======================================================================
+NOTEBOOK: PRODIGY-ML-05\Food Recognition and Calorie Estimation.ipynb
+======================================================================
+
+CODE CELL 0
+import os
+import cv2
+import numpy as np
+import pandas as pd
+import seaborn as sns
+import keras as keras
+import tensorflow as tf
+import matplotlib.pyplot as plt
+from keras.optimizers import Adam
+from sklearn.metrics import confusion_matrix
+from tensorflow.keras.utils import plot_model
+from tensorflow.keras.models import Sequential
+
+from tensorflow.keras.applications import vgg16,VGG19
+from sklearn.model_selection import train_test_split
+from tensorflow.keras.callbacks import EarlyStopping
+from tensorflow.keras.layers import Dense,Input,Flatten
+from tensorflow.keras.utils import load_img,img_to_array
+from tensorflow.keras.layers import Conv2D,MaxPooling2D,Dropout
+from tensorflow.keras.preprocessing.image import ImageDataGenerator
+#from keras.src.layers.pooling.average_pooling2d import AvgPool2D
+from tensorflow.keras.applications.densenet import DenseNet121, DenseNet169, DenseNet201
+
+from keras.applications.inception_v3 import InceptionV3
+from keras.applications.inception_v3 import preprocess_input, decode_predictions
+from keras.preprocessing import image
+from keras.layers import Input
+from keras.models import Sequential, Model
+from keras.layers import Dense, Dropout, Activation, Flatten
+from keras.layers import Convolution2D, MaxPooling2D, ZeroPadding2D, GlobalAveragePooling2D, AveragePooling2D
+from keras.callbacks import ModelCheckpoint, CSVLogger, LearningRateScheduler, ReduceLROnPlateau
+from keras.optimizers import SGD
+from keras.regularizers import l2
+import keras.backend as K
+import math
+
+CODE CELL 1
+print("Inpute Files Directory")
+print(os.listdir('/kaggle/input/food-101/food-101/food-101'))
+
+print("\nMeta Files Directory")
+print(os.listdir('/kaggle/input/food-101/food-101/food-101/meta'))
+
+CODE CELL 2
+print(os.listdir('/kaggle/input/food-101/food-101/food-101/images'))
+
+CODE CELL 3
+classes = ['macarons', 'french_toast', 'lobster_bisque', 'prime_rib', 'pork_chop', 'guacamole', 'baby_back_ribs', 
+           'mussels', 'beef_carpaccio', 'poutine', 'hot_and_sour_soup', 'seaweed_salad', 'foie_gras', 'dumplings',
+           'peking_duck', 'takoyaki', 'bibimbap', 'falafel', 'pulled_pork_sandwich', 'lobster_roll_sandwich',
+           'carrot_cake', 'beet_salad', 'panna_cotta', 'donuts', 'red_velvet_cake', 'grilled_cheese_sandwich',
+           'cannoli', 'spring_rolls', 'shrimp_and_grits', 'clam_chowder', 'omelette', 'fried_calamari', 
+           'caprese_salad', 'oysters', 'scallops', 'ramen', 'grilled_salmon', 'croque_madame', 'filet_mignon',
+           'hamburger', 'spaghetti_carbonara', 'miso_soup', 'bread_pudding', 'lasagna', 'crab_cakes', 'cheesecake',
+           'spaghetti_bolognese', 'cup_cakes', 'creme_brulee', 'waffles', 'fish_and_chips', 'paella',
+           'macaroni_and_cheese', 'chocolate_mousse', 'ravioli', 'chicken_curry', 'caesar_salad', 'nachos',
+           'tiramisu', 'frozen_yogurt', 'ice_cream', 'risotto', 'club_sandwich', 'strawberry_shortcake', 'steak', 
+           'churros', 'garlic_bread', 'baklava', 'bruschetta', 'hummus', 'chicken_wings', 'greek_salad', 
+           'tuna_tartare', 'chocolate_cake', 'gyoza', 'eggs_benedict', 'deviled_eggs', 'samosa', 'sushi',
+           'breakfast_burrito', 'ceviche', 'beef_tartare', 'apple_pie', '.DS_Store', 'huevos_rancheros', 'beignets', 
+           'pizza', 'edamame', 'french_onion_soup', 'hot_dog', 'tacos', 'chicken_quesadilla', 'pho', 'gnocchi', 
+           'pancakes', 'fried_rice', 'cheese_plate', 'onion_rings', 'escargots', 'sashimi', 'pad_thai', 'french_fries']
+classes.sort()
+print(len(classes))
+classes
+classes = classes[1:]
+print(len(classes))
+classes
+
+CODE CELL 4
+s = """Apple Pie: ~2.5 calories per gram
+Baby Back Ribs: ~3.5 calories per gram
+Baklava: ~5 calories per gram
+Beef Carpaccio: ~2 calories per gram
+Beef Tartare: ~2.5 calories per gram
+Beet Salad: ~0.5 calories per gram
+Beignets: ~3.5 calories per gram
+Bibimbap: ~1.5 calories per gram
+Bread Pudding: ~2.5 calories per gram
+Breakfast Burrito: ~2 calories per gram
+Bruschetta: ~1 calorie per gram
+Caesar Salad: ~0.5 calories per gram
+Cannoli: ~3.5 calories per gram
+Caprese Salad: ~1 calorie per gram
+Carrot Cake: ~3.5 calories per gram
+Ceviche: ~0.5 calories per gram
+Cheese Plate: ~3.5 calories per gram
+Cheesecake: ~3.5 calories per gram
+Chicken Curry: ~1.5 calories per gram
+Chicken Quesadilla: ~2.5 calories per gram
+Chicken Wings: ~3 calories per gram
+Chocolate Cake: ~4 calories per gram
+Chocolate Mousse: ~3 calories per gram
+Churros: ~4 calories per gram
+Clam Chowder: ~1.5 calories per gram
+Club Sandwich: ~2.5 calories per gram
+Crab Cakes: ~2 calories per gram
+Creme Brulee: ~3.5 calories per gram
+Croque Madame: ~3 calories per gram
+Cupcakes: ~3.5 calories per gram
+Deviled Eggs: ~1 calorie per gram
+Donuts: ~4 calories per gram
+Dumplings: ~2.5 calories per gram
+Edamame: ~1 calorie per gram
+Eggs Benedict: ~2.5 calories per gram
+Escargots: ~1 calorie per gram
+Falafel: ~2 calories per gram
+Filet Mignon: ~2.5 calories per gram
+Fish and Chips: ~2.5 calories per gram
+Foie Gras: ~4.5 calories per gram
+French Fries: ~3.5 calories per gram
+French Onion Soup: ~1 calorie per gram
+French Toast: ~2 calories per gram
+Fried Calamari: ~2.5 calories per gram
+Fried Rice: ~1.5 calories per gram
+Frozen Yogurt: ~1 calorie per gram
+Garlic Bread: ~4 calories per gram
+Gnocchi: ~1.5 calories per gram
+Greek Salad: ~0.5 calories per gram
+Grilled Cheese Sandwich: ~3 calories per gram
+Grilled Salmon: ~2 calories per gram
+Guacamole: ~2 calories per gram
+Gyoza: ~2 calories per gram
+Hamburger: ~3.5 calories per gram
+Hot and Sour Soup: ~0.5 calories per gram
+Hot Dog: ~3.5 calories per gram
+Huevos Rancheros: ~2 calories per gram
+Hummus: ~1.5 calories per gram
+Ice Cream: ~2 calories per gram
+Lasagna: ~1.5 calories per gram
+Lobster Bisque: ~1 calorie per gram
+Lobster Roll Sandwich: ~2.5 calories per gram
+Macaroni and Cheese: ~3 calories per gram
+Macarons: ~4 calories per gram
+Miso Soup: ~0.5 calories per gram
+Mussels: ~0.5 calories per gram
+Nachos: ~2.5 calories per gram
+Omelette: ~1.5 calories per gram
+Onion Rings: ~2.5 calories per gram
+Oysters: ~0.5 calories per gram
+Pad Thai: ~2 calories per gram
+Paella: ~1.5 calories per gram
+Pancakes: ~2 calories per gram
+Panna Cotta: ~3.5 calories per gram
+Peking Duck: ~4 calories per gram
+Pho: ~1 calorie per gram
+Pizza: ~2.5 calories per gram
+Pork Chop: ~2.5 calories per gram
+Poutine: ~2.5 calories per gram
+Prime Rib: ~2.5 calories per gram
+Pulled Pork Sandwich: ~2.5 calories per gram
+Ramen: ~1 calorie per gram
+Ravioli: ~1.5 calories per gram
+Red Velvet Cake: ~4 calories per gram
+Risotto: ~1.5 calories per gram
+Samosa: ~2 calories per gram
+Sashimi
+
+CODE CELL 5
+# img = cv2.imread('/kaggle/input/food-101/food-101/food-101/images/apple_pie/100.jpeg')
+# print(img.shape)
+
+CODE CELL 6
+train_datagen = ImageDataGenerator(rescale = 1./255,
+                                  validation_split = 0.1)
+
+train_data = train_datagen.flow_from_directory('/kaggle/input/food-101/food-101/food-101/images/',
+                                              target_size = (224,224),
+                                              batch_size=100,
+                                              class_mode='categorical',
+                                              shuffle=True,
+                                              subset='training')
+
+test_data = train_datagen.flow_from_directory('/kaggle/input/food-101/food-101/food-101/images/',
+                                               target_size=(224,224),
+                                               batch_size=100,
+                                               class_mode='categorical',
+                                               shuffle=False,
+                                               subset='validation')
+
+CODE CELL 7
+train_data.image_shape
+
+CODE CELL 8
+print(np.unique(train_data.labels))
+train_data.class_indices
+
+CODE CELL 9
+new_input = Input(shape=(224,224,3))
+base_model = DenseNet201(weights = 'imagenet',
+                        include_top = False,
+                        input_tensor = new_input)
+
+CODE CELL 10
+for layer in base_model.layers[:]:
+  layer.trainable = False
+
+CODE CELL 11
+model_dn = Sequential()
+model_dn.add(base_model)
+model_dn.add(Flatten())
+model_dn.add(Dense(1000, activation='relu'))
+model_dn.add(Dense(1000, activation='relu'))
+model_dn.add(Dense(101, activation='softmax'))
+model_dn.summary()
+
+CODE CELL 12
+model_dn.compile(loss='categorical_crossentropy',optimizer=Adam(learning_rate=0.001), metrics=['accuracy'])
+
+results_dn = model_dn.fit(train_data, epochs=15, validation_data=test_data,
+                  steps_per_epoch=len(train_data), validation_steps=len(test_data),
+                  callbacks = EarlyStopping(patience=5, monitor='val_accuracy',restore_best_weights=True)
+                  )
+
+CODE CELL 13
+vgg = VGG19(weights='imagenet', include_top=False, input_shape=(224,224,3))
+vgg.summary()
+
+CODE CELL 14
+for layer in vgg.layers:
+    layer.trainable = False
+vgg.summary()
+
+CODE CELL 15
+model_vgg = Sequential()
+model_vgg.add(vgg)
+model_vgg.add(Flatten())
+model_vgg.add(Dense(4096, activation='relu'))
+model_vgg.add(Dense(4096, activation='relu'))
+model_vgg.add(Dropout(0.25))
+model_vgg.add(Dense(101, activation='softmax'))
+model_vgg.summary()
+
+CODE CELL 16
+model_vgg.compile(loss='categorical_crossentropy',optimizer=Adam(learning_rate=0.001), metrics=['accuracy'])
+
+results_vgg = model_vgg.fit(train_data, epochs=5, validation_data=test_data,
+                  steps_per_epoch=len(train_data), validation_steps=len(test_data),
+                  callbacks = EarlyStopping(patience=5, monitor='val_accuracy',restore_best_weights=True)
+                  )
+
+CODE CELL 17
+from keras.applications import InceptionV3
+from keras.layers import Input, AveragePooling2D, Dropout, Flatten, Dense
+from keras.models import Model
+from keras.regularizers import l2
+
+# Assuming other parts of your code remain unchanged
+
+inception = InceptionV3(weights='imagenet', include_top=False, input_tensor=Input(shape=(224, 224, 3)))
+
+x = inception.output
+x = AveragePooling2D(pool_size=(2, 2))(x)
+x = Dropout(0.5)(x)
+x = Flatten()(x)
+x = Dense(101, kernel_initializer='glorot_uniform', kernel_regularizer=l2(0.0005), activation='softmax')(x)
+
+model_incep = Model(inputs=inception.input, outputs=x)
+model_incep.summary()
+
+
+CODE CELL 18
+from keras.optimizers import SGD
+
+opt = SGD(learning_rate=0.1, momentum=0.9)
+model_incep.compile(optimizer=opt, loss='categorical_crossentropy', metrics=['accuracy'])
+
+
+CODE CELL 19
+result_incep = model_incep.fit(train_data,epochs=10,validation_data=test_data,steps_per_epoch=len(train_data),validation_steps=len(test_data),callbacks=[EarlyStopping(patience=5,monitor='val_accuracy',restore_best_weights=True)])
+
+MARKDOWN CELL 20
+DenseNet201 is best option by observing comparisons
+
+CODE CELL 21
+donuts = load_img("/kaggle/input/food-101/food-101/food-101/images/donuts/2563686.jpg",target_size=(224,224,3))
+donuts
+
+CODE CELL 22
+pizza = load_img("/kaggle/input/food-101/food-101/food-101/images/pizza/768276.jpg",target_size=(224,224,3))
+pizza
+
+CODE CELL 23
+ice_cream = load_img("/kaggle/input/food-101/food-101/food-101/images/ice_cream/579407.jpg",target_size=(224,224))
+ice_cream
+
+CODE CELL 24
+donuts = img_to_array(donuts)
+pizza = img_to_array(pizza)
+ice_cream = img_to_array(ice_cream)
+
+donuts = donuts/255
+pizza = pizza/255
+ice_cream = ice_cream/255
+
+
+donuts = donuts.reshape(1,224,224,3)
+pizza = pizza.reshape(1,224,224,3)
+ice_cream = ice_cream.reshape(1,224,224,3)
+
+CODE CELL 25
+p1 = (model_dn.predict(donuts)).argmax()
+
+print("Class ",p1,": ",classes[p1],sep='')
+
+CODE CELL 26
+p2 = (model_dn.predict(pizza)).argmax()
+
+print("Class ",p2,": ",classes[p2],sep='')
+
+CODE CELL 27
+p3 = (model_dn.predict(ice_cream)).argmax()
+
+print("Class ",p3,": ",classes[p3],sep='')

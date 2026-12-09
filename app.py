@@ -1,0 +1,366 @@
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import streamlit as st
+from PIL import Image
+
+st.set_page_config(
+    page_title="Prodigy ML Studio",
+    page_icon="🤖",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
+
+ROOT = Path(__file__).resolve().parent
+MODELS = ROOT / "models"
+MODELS.mkdir(exist_ok=True)
+
+st.markdown("""
+<style>
+.stApp { background: #0b1020; color: #edf2ff; }
+[data-testid="stSidebar"] { background: #111a2e; }
+.hero { padding: 1.6rem; border-radius: 18px;
+background: linear-gradient(120deg,#172554,#312e81,#164e63);
+border: 1px solid #334155; margin-bottom: 1rem; }
+div[data-testid="stMetric"] { background:#131d33; padding:1rem;
+border-radius:12px; border:1px solid #263653; }
+</style>
+""", unsafe_allow_html=True)
+
+PAGES = [
+    "Overview",
+    "Task 1 · House Price",
+    "Task 2 · Customer Segmentation",
+    "Task 3 · Cats vs Dogs",
+    "Task 4 · Hand Gesture",
+    "Task 5 · Food Calories",
+    "About & Credits",
+]
+st.sidebar.title("🤖 Prodigy ML Studio")
+st.sidebar.caption("Machine Learning Internship Projects")
+page = st.sidebar.radio("Navigation", PAGES)
+
+
+def find_cats_dogs_root():
+    candidates = [
+        ROOT / "PRODIGY-ML-03" / "dogs_vs_cats_subset" / "dogs_vs_cats_subset",
+        ROOT / "PRODIGY-ML-03" / "dogs_vs_cats_subset",
+    ]
+    for path in candidates:
+        if (path / "train").is_dir() and (path / "val").is_dir():
+            return path
+    return candidates[0]
+
+
+if page == "Overview":
+    st.markdown("""
+    <div class="hero">
+      <h1>Prodigy ML Studio</h1>
+      <p>Five internship tasks in one interactive machine-learning workspace.</p>
+    </div>
+    """, unsafe_allow_html=True)
+    a, b, c = st.columns(3)
+    a.metric("Project modules", "5")
+    b.metric("Interactive modules", "5")
+    c.metric("Build", "MVP")
+    modules = [
+        ("01", "House Price Prediction", "Multiple Linear Regression", "Dataset-based prediction"),
+        ("02", "Customer Segmentation", "K-Means Clustering", "Interactive clustering"),
+        ("03", "Cats vs Dogs", "CNN Image Classification", "Train from local train/validation folders"),
+        ("04", "Hand Gesture Recognition", "Trained CNN inference", "Predict from an uploaded image"),
+        ("05", "Food Calorie Estimator", "Portion-based estimate", "Manual food selection; not image recognition"),
+    ]
+    for n, name, algo, status in modules:
+        with st.container(border=True):
+            x, y = st.columns([3, 2])
+            x.markdown(f"**Task {n}: {name}**")
+            x.caption(algo)
+            y.info(status)
+    st.caption("Educational project dashboard. Model outputs are estimates and should not be treated as professional advice.")
+
+elif page == "Task 1 · House Price":
+    st.title("🏠 House Price Prediction")
+    st.caption("Multiple Linear Regression using the Ames Housing training dataset.")
+    data_path = ROOT / "train.csv"
+    if not data_path.exists():
+        data_path = ROOT / "data" / "train.csv"
+    if not data_path.exists():
+        st.error("Could not find train.csv. Put the Ames Housing train.csv beside app.py or inside a data folder.")
+        st.stop()
+    try:
+        from sklearn.impute import SimpleImputer
+        from sklearn.linear_model import LinearRegression
+        from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+        from sklearn.model_selection import train_test_split
+        from sklearn.pipeline import Pipeline
+        from sklearn.preprocessing import StandardScaler
+
+        df = pd.read_csv(data_path)
+        features = ["GrLivArea", "BedroomAbvGr", "FullBath"]
+        required = features + ["SalePrice"]
+        missing = [col for col in required if col not in df.columns]
+        if missing:
+            st.error(f"Expected columns missing: {missing}")
+            st.stop()
+        clean = df[required].apply(pd.to_numeric, errors="coerce").dropna(subset=["SalePrice"])
+        X, y = clean[features], clean["SalePrice"]
+        X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+        model = Pipeline([
+            ("imputer", SimpleImputer(strategy="median")),
+            ("scaler", StandardScaler()),
+            ("regressor", LinearRegression()),
+        ])
+        model.fit(X_train, y_train)
+        pred = model.predict(X_test)
+        mae = mean_absolute_error(y_test, pred)
+        rmse = np.sqrt(mean_squared_error(y_test, pred))
+        r2 = r2_score(y_test, pred)
+        m1, m2, m3 = st.columns(3)
+        m1.metric("MAE", f"${mae:,.0f}")
+        m2.metric("RMSE", f"${rmse:,.0f}")
+        m3.metric("R² score", f"{r2:.3f}")
+        st.subheader("Try a prediction")
+        left, right = st.columns(2)
+        with left:
+            area = st.number_input("Living area (square feet)", 300, 10000, 1500, 50)
+            bedrooms = st.number_input("Bedrooms above ground", 0, 10, 3)
+            bathrooms = st.number_input("Full bathrooms", 0, 5, 2)
+            predict = st.button("Predict house price", type="primary", use_container_width=True)
+        with right:
+            st.markdown("**Algorithm:** Multiple Linear Regression")
+            st.write("**Features:** Living area, bedrooms, full bathrooms")
+            st.write(f"**Training rows:** {len(X_train):,}")
+            st.write(f"**Testing rows:** {len(X_test):,}")
+            st.caption("Metrics use a held-out test split. This simplified model is not a formal property valuation.")
+        if predict:
+            sample = pd.DataFrame([{"GrLivArea": area, "BedroomAbvGr": bedrooms, "FullBath": bathrooms}])
+            st.success(f"Estimated sale price: ${float(model.predict(sample)[0]):,.0f}")
+        with st.expander("Dataset preview"):
+            st.dataframe(df[required].head(10), use_container_width=True)
+    except Exception as exc:
+        st.exception(exc)
+
+elif page == "Task 2 · Customer Segmentation":
+    st.title("🧑‍🤝‍🧑 Customer Segmentation")
+    st.caption("K-Means clustering using age, annual income and spending score.")
+    data_path = ROOT / "PRODIGY-ML-02" / "clustered dataset.csv"
+    if not data_path.exists():
+        st.error("Could not find PRODIGY-ML-02/clustered dataset.csv.")
+        st.stop()
+    try:
+        from sklearn.cluster import KMeans
+        from sklearn.preprocessing import StandardScaler
+
+        df = pd.read_csv(data_path)
+        cols = ["Age", "Annual Income (k$)", "Spending Score (1-100)"]
+        if not all(col in df.columns for col in cols):
+            st.error(f"Expected columns not found. Available columns: {list(df.columns)}")
+            st.stop()
+        data = df[cols].apply(pd.to_numeric, errors="coerce").dropna()
+        if len(data) < 3:
+            st.error("Not enough valid rows for clustering.")
+            st.stop()
+        st.write(f"Dataset contains **{len(data)}** valid customer records.")
+        k = st.slider("Number of customer segments (K)", 2, 8, 5)
+        scaled = StandardScaler().fit_transform(data)
+        km = KMeans(n_clusters=k, random_state=42, n_init=10)
+        labels = km.fit_predict(scaled)
+        result = data.copy()
+        result["Predicted Cluster"] = labels.astype(str)
+        a, b = st.columns(2)
+        a.metric("Customer segments", k)
+        b.metric("Inertia", f"{km.inertia_:.2f}")
+        st.subheader("Cluster visualization")
+        st.scatter_chart(result, x="Annual Income (k$)", y="Spending Score (1-100)", color="Predicted Cluster")
+        st.subheader("Segment profiles")
+        st.dataframe(result.groupby("Predicted Cluster")[cols].mean().round(1), use_container_width=True)
+        st.subheader("Clustered records")
+        st.dataframe(result, use_container_width=True)
+        st.download_button("Download clustered results (CSV)", result.to_csv(index=False).encode("utf-8"),
+                           "customer_segments.csv", "text/csv")
+        st.caption("Cluster IDs are arbitrary labels, not customer rankings.")
+    except Exception as exc:
+        st.exception(exc)
+
+elif page == "Task 3 · Cats vs Dogs":
+    st.title("🐶 Cats vs Dogs Image Classification")
+    st.caption("CNN training using the local flat-file train and validation image folders.")
+    data_root = find_cats_dogs_root()
+    train_dir, val_dir = data_root / "train", data_root / "val"
+    model_path = MODELS / "cats_dogs_cnn.keras"
+    if not train_dir.is_dir() or not val_dir.is_dir():
+        st.error(f"Dataset folders not found. Expected train and val inside: {data_root}")
+        st.stop()
+    st.info("The test folder has numeric filenames without verified labels. This page evaluates on the labelled validation folder only.")
+    st.write(f"**Train folder:** `{train_dir}`")
+    st.write(f"**Validation folder:** `{val_dir}`")
+
+    @st.cache_resource
+    def load_cats_model(path_string, modified):
+        import tensorflow as tf
+        p = Path(path_string)
+        if p.exists():
+            return tf.keras.models.load_model(p)
+        return None
+
+    if model_path.exists():
+        try:
+            cats_model = load_cats_model(str(model_path), model_path.stat().st_mtime)
+            st.success("A saved Cats vs Dogs model was found.")
+        except Exception as exc:
+            cats_model = None
+            st.warning(f"Saved model could not be loaded: {exc}")
+    else:
+        cats_model = None
+        st.warning("No trained Cats vs Dogs model found yet.")
+
+    if st.button("Train / retrain Cats vs Dogs model", type="primary"):
+        try:
+            import tensorflow as tf
+
+            def collect(folder):
+                paths, labels = [], []
+                for file in folder.iterdir():
+                    if not file.is_file() or file.suffix.lower() not in [".jpg", ".jpeg", ".png"]:
+                        continue
+                    name = file.name.lower()
+                    if name.startswith("cat."):
+                        paths.append(str(file)); labels.append(0)
+                    elif name.startswith("dog."):
+                        paths.append(str(file)); labels.append(1)
+                return paths, labels
+
+            train_paths, train_labels = collect(train_dir)
+            val_paths, val_labels = collect(val_dir)
+            if len(train_paths) < 10 or len(val_paths) < 4:
+                st.error("Could not find enough labelled cat.* and dog.* images.")
+                st.stop()
+            st.write(f"Training images: {len(train_paths)} | Validation images: {len(val_paths)}")
+
+            def make_dataset(paths, labels, training=False):
+                ds = tf.data.Dataset.from_tensor_slices((paths, labels))
+                if training:
+                    ds = ds.shuffle(len(paths), seed=42)
+                def load_image(path, label):
+                    raw = tf.io.read_file(path)
+                    image = tf.io.decode_image(raw, channels=3, expand_animations=False)
+                    image.set_shape([None, None, 3])
+                    image = tf.image.resize(image, [150, 150])
+                    image = tf.cast(image, tf.float32) / 255.0
+                    return image, tf.cast(label, tf.float32)
+                return ds.map(load_image, num_parallel_calls=tf.data.AUTOTUNE).batch(32).prefetch(tf.data.AUTOTUNE)
+
+            train_ds = make_dataset(train_paths, train_labels, True)
+            val_ds = make_dataset(val_paths, val_labels)
+            model = tf.keras.Sequential([
+                tf.keras.layers.Input(shape=(150, 150, 3)),
+                tf.keras.layers.Conv2D(32, 3, activation="relu"),
+                tf.keras.layers.MaxPooling2D(),
+                tf.keras.layers.Conv2D(64, 3, activation="relu"),
+                tf.keras.layers.MaxPooling2D(),
+                tf.keras.layers.Conv2D(128, 3, activation="relu"),
+                tf.keras.layers.MaxPooling2D(),
+                tf.keras.layers.Flatten(),
+                tf.keras.layers.Dense(128, activation="relu"),
+                tf.keras.layers.Dropout(0.4),
+                tf.keras.layers.Dense(1, activation="sigmoid"),
+            ])
+            model.compile(optimizer="adam", loss="binary_crossentropy", metrics=["accuracy"])
+            progress = st.progress(0)
+            status = st.empty()
+            class Progress(tf.keras.callbacks.Callback):
+                def on_epoch_end(self, epoch, logs=None):
+                    progress.progress((epoch + 1) / 8)
+                    status.write(f"Epoch {epoch + 1}/8 — loss: {logs.get('loss', 0):.4f}, validation accuracy: {logs.get('val_accuracy', 0):.3f}")
+            model.fit(train_ds, validation_data=val_ds, epochs=8, callbacks=[Progress()], verbose=0)
+            model.save(model_path)
+            st.cache_resource.clear()
+            val_loss, val_acc = model.evaluate(val_ds, verbose=0)
+            st.success(f"Training complete. Validation accuracy: {val_acc:.2%}")
+            st.caption("Validation accuracy is not a substitute for evaluation on an independently labelled test set.")
+            cats_model = model
+        except Exception as exc:
+            st.exception(exc)
+
+    if cats_model is not None:
+        st.subheader("Classify an image")
+        upload = st.file_uploader("Upload a cat or dog image", type=["jpg", "jpeg", "png"], key="catdog_upload")
+        if upload:
+            image = Image.open(upload).convert("RGB")
+            st.image(image, caption="Uploaded image", width=300)
+            arr = np.asarray(image.resize((150, 150)), dtype=np.float32) / 255.0
+            score = float(cats_model.predict(np.expand_dims(arr, 0), verbose=0).reshape(-1)[0])
+            label = "Dog" if score >= 0.5 else "Cat"
+            confidence = score if score >= 0.5 else 1 - score
+            st.success(f"Prediction: **{label}** — confidence {confidence:.1%}")
+
+elif page == "Task 4 · Hand Gesture":
+    st.title("✋ Hand Gesture Recognition")
+    st.caption("Prediction using your saved 10-class gesture CNN model.")
+    model_path = MODELS / "hand_gesture_model.keras"
+    class_path = MODELS / "gesture_classes.json"
+    if not model_path.exists() or not class_path.exists():
+        st.error("Required files missing. Expected models/hand_gesture_model.keras and models/gesture_classes.json.")
+        st.stop()
+    try:
+        import tensorflow as tf
+        model = tf.keras.models.load_model(model_path)
+        with open(class_path, "r", encoding="utf-8") as f:
+            classes = json.load(f)
+        st.write(f"**Model input:** {model.input_shape} | **Classes:** {len(classes)}")
+        upload = st.file_uploader("Upload a hand gesture image", type=["jpg", "jpeg", "png"], key="gesture_upload")
+        if upload:
+            image = Image.open(upload).convert("RGB")
+            st.image(image, caption="Uploaded gesture", width=320)
+            size = model.input_shape[1:3]
+            arr = np.asarray(image.resize((size[1], size[0])), dtype=np.float32)
+            scores = model.predict(np.expand_dims(arr, 0), verbose=0)[0]
+            order = np.argsort(scores)[::-1][:3]
+            def pretty(value):
+                return str(value).split("_", 1)[-1].replace("_", " ").title()
+            best = int(order[0])
+            st.success(f"Predicted gesture: **{pretty(classes[best])}** ({float(scores[best]):.1%})")
+            st.subheader("Top 3 predictions")
+            for idx in order:
+                st.write(f"{pretty(classes[int(idx)])}: {float(scores[int(idx)]):.1%}")
+                st.progress(float(scores[int(idx)]))
+            st.caption("Prediction confidence is the model's output score, not a guarantee of correctness.")
+    except Exception as exc:
+        st.exception(exc)
+
+elif page == "Task 5 · Food Calories":
+    st.title("🍎 Food Calorie Estimator")
+    st.caption("Estimate calories from a selected food and portion weight.")
+    st.warning("This MVP does not identify food from an image. Choose the food manually; calorie values are approximate reference estimates.")
+    calories_per_100g = {
+        "Apple": 52, "Banana": 89, "Orange": 47, "Rice (cooked)": 130,
+        "Roti / Chapati": 297, "Paneer": 265, "Dal (cooked)": 116,
+        "Boiled potato": 87, "Idli": 58, "Dosa": 168, "Poha": 130,
+        "Oats (cooked)": 71, "Chicken breast (cooked)": 165,
+        "Mixed salad": 25, "Watermelon": 30, "Almonds": 579,
+    }
+    food = st.selectbox("Select food item", list(calories_per_100g))
+    grams = st.number_input("Portion weight (grams)", min_value=1, max_value=2000, value=100, step=10)
+    kcal = calories_per_100g[food] * grams / 100
+    a, b = st.columns(2)
+    a.metric("Estimated calories", f"{kcal:.0f} kcal")
+    b.metric("Calories per 100 g", f"{calories_per_100g[food]} kcal")
+    st.info(f"Estimated energy for {grams} g of {food}: **{kcal:.0f} kcal**.")
+    st.caption("Actual calories vary by recipe, ingredients, cooking method, brand and serving size. Values are approximate.")
+
+elif page == "About & Credits":
+    st.title("About Prodigy ML Studio")
+    st.markdown("""
+    **Prodigy ML Studio** combines five internship-task demonstrations in one Streamlit application.
+
+    - **Task 1:** Ames Housing data, Multiple Linear Regression using living area, bedrooms and bathrooms.
+    - **Task 2:** Customer segmentation using K-Means on age, annual income and spending score.
+    - **Task 3:** CNN trained from locally available labelled cat/dog train and validation images.
+    - **Task 4:** Inference using the saved hand gesture model and class mapping file.
+    - **Task 5:** Manual food and portion calorie estimator; it is not an automatic image classifier.
+
+    **Attribution:** Retain the original authors' attribution for any reused notebooks, datasets or code. Mention which parts were adapted and which were newly implemented.
+    """)
+    st.warning("This is an educational MVP. Verify each module on your own machine before presenting or claiming final performance.")
